@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package twopc;
+
+// Empty message types for now
+message Empty {}
+
+// Basic service definition for Two-Phase Commit
+service TwoPCService {
+    // We'll add actual RPC methods here later
+    // For now, keeping it empty to test basic setup
+    rpc Ping(Empty) returns (Empty) {}
+}
