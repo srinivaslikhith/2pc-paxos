@@ -24,8 +24,26 @@ Database::Database(std::shared_ptr<mongocxx::pool> pool,
               
     createDatabaseIfNotExists();
     createCollectionIfNotExists();
+    initClientShardMapping();
 }
 
+void Database::initClientShardMapping() {
+    int start_id = 1;
+    int start_server = 1, cluster_count = 1, entrys_per_shard = (TOTAL_ENTRIES/num_clusters_);
+    while(cluster_count++ <= num_clusters_) {
+        std::vector<std::string> shard_key;
+        for(int i = 0; i < num_clusters_; i++) {
+            std::string server_name = "S" + std::to_string(start_server++);
+            shard_key.push_back(server_name);
+        }
+        std::vector<int> shard_value;
+        shard_value.push_back(start_id);
+        int end_id = start_id + entrys_per_shard - 1;
+        shard_value.push_back(end_id);
+        CLIENT_SHARD_MAPPING[shard_key] = shard_value;
+        start_id = end_id + 1; 
+    }
+}
 
 void Database::createDatabaseIfNotExists() {
     try {

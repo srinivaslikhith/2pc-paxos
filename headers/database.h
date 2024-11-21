@@ -25,6 +25,7 @@ public:
         return cluster_id_; 
     }
     void initializeClusterData();
+    void initClientShardMapping();
 
 private:
     std::shared_ptr<mongocxx::pool> pool_;
