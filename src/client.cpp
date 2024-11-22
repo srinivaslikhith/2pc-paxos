@@ -1,0 +1,245 @@
+#include "client.h"
+#include <iostream>
+
+Client::Client(const std::string& address) : address_(address) {
+    // Initialize MongoDB driver and pool
+    static mongocxx::instance instance{};
+    mongocxx::uri uri("mongodb://localhost:27017");
+    pool_ = std::make_shared<mongocxx::pool>(uri);
+    
+    auto client = pool_->acquire();
+    auto db = (*client)["distributed_db"];
+    
+    std::cout << "Loading mappings from MongoDB..." << std::endl;
+    
+    // Load CLIENT_SHARD_MAPPING
+    auto shard_collection = db["client_shard_mapping"];
+    auto cursor = shard_collection.find({});
+
+    for (const auto& doc : cursor) {
+        std::vector<std::string> shard_key;
+        std::vector<int> shard_value;
+        
+        auto key_array = doc["shard_key"].get_array().value;
+        for (const auto& element : key_array) {
+            shard_key.push_back(element.get_string().value.data());
+        }
+        
+        auto value_array = doc["shard_value"].get_array().value;
+        for (const auto& element : value_array) {
+            shard_value.push_back(element.get_int32().value);
+        }
+        
+        CLIENT_SHARD_MAPPING[shard_key] = shard_value;
+    }
+
+    // Print CLIENT_SHARD_MAPPING
+    std::cout << "CLIENT_SHARD_MAPPING:" << std::endl;
+    for (const auto& [servers, range] : CLIENT_SHARD_MAPPING) {
+        std::cout << "Servers: ";
+        for (const auto& server : servers) {
+            std::cout << server << " ";
+        }
+        std::cout << "Range: [" << range[0] << ", " << range[1] << "]" << std::endl;
+    }
+
+    // Load SERVER_PORT_MAPPING
+    auto port_collection = db["server_port_mapping"];
+    auto port_cursor = port_collection.find({});
+    
+    SERVER_PORT_MAPPING.clear();
+    for (const auto& doc : port_cursor) {
+        std::string server_id = doc["server_id"].get_string().value.data();
+        std::string address = doc["address"].get_string().value.data();
+        SERVER_PORT_MAPPING[server_id] = address;
+    }
+
+    std::cout << "Server port mappings loaded." << std::endl;
+}
+
+void Client::StartServer(const std::string& address) {
+    server_thread_ = std::thread([this, address]() {
+        std::string server_address(address);
+        grpc::ServerBuilder builder;
+        builder.AddListeningPort(server_address, grpc::InsecureServerCredentials());
+        builder.RegisterService(this);
+        std::unique_ptr<grpc::Server> server(builder.BuildAndStart());
+        std::cout << "Client listening on " << server_address << std::endl;
+        server->Wait();
+    });
+    server_thread_.detach();
+}
+
+void Client::InitializeStubs() {
+    for (const auto& [server_id, address] : SERVER_PORT_MAPPING) {
+        auto channel = grpc::CreateChannel(address, grpc::InsecureChannelCredentials());
+        stubs_[server_id] = twopc::TwoPCService::NewStub(channel);
+    }
+    std::cout << "Initialized stubs for all servers" << std::endl;
+}
+
+void Client::ConnectToServer(const std::string& server_id, bool is_alive) {
+    if (stubs_.find(server_id) == stubs_.end()) {
+        std::cerr << "No stub found for server: " << server_id << std::endl;
+        return;
+    }
+
+    grpc::ClientContext context;
+    twopc::ConnectRequest request;
+    twopc::ConnectResponse response;
+    request.set_is_alive(is_alive);
+    grpc::Status status = stubs_[server_id]->Connect(&context, request, &response);
+
+    if (!status.ok()) {
+        std::cerr << "Failed to connect to server " << server_id 
+                  << ". Error: " << status.error_message() << std::endl;
+    }
+}
+
+std::shared_ptr<twopc::TwoPCService::Stub> Client::GetStub(const std::string& server_id) {
+    if (stubs_.find(server_id) == stubs_.end()) {
+        throw std::runtime_error("No stub found for server: " + server_id);
+    }
+    return stubs_[server_id];
+}
+
+std::tuple<bool, std::vector<std::string>, std::vector<std::string>> Client::isIntraShard(int& sender, int& receiver) {
+    std::vector<std::string> sender_cluster, receiver_cluster;
+    
+    for (const auto& [servers, range] : CLIENT_SHARD_MAPPING) {
+        int start = range[0];
+        int end = range[1];
+        
+        if (sender >= start && sender <= end) {
+            sender_cluster = servers;
+        }
+        if (receiver >= start && receiver <= end) {
+            receiver_cluster = servers;
+        }
+        
+        if (sender >= start && sender <= end && receiver >= start && receiver <= end) {
+            return std::make_tuple(true, servers, std::vector<std::string>());
+        }
+    }
+    
+    return std::make_tuple(false, sender_cluster, receiver_cluster);
+}
+
+std::string Client::findContactServer(const std::vector<std::string>& cluster_servers, 
+                                    const std::set<std::string>& contact_servers) {
+    for (const auto& server : cluster_servers) {
+        if (contact_servers.find(server) != contact_servers.end()) {
+            return server;
+        }
+    }
+    return "";
+}
+
+void Client::ProcessTransaction(const std::string& from_account, 
+                              const std::string& to_account,
+                              int amount, 
+                              std::set<std::string>& contact_servers) {
+    std::cout << "\nProcessing transaction: " << from_account << " -> "
+              << to_account << " amount: " << amount << std::endl;
+
+    int sender = std::stoi(from_account);
+    int receiver = std::stoi(to_account);
+    auto [is_intra, cluster1_servers, cluster2_servers] = isIntraShard(sender, receiver);
+
+    if (is_intra) {
+        std::string contact_server = findContactServer(cluster1_servers, contact_servers);
+        if (contact_server.empty()) {
+            std::cerr << "Error: No valid contact server found in the cluster servers!" << std::endl;
+            return;
+        }
+        
+        std::cout << "Intra-shard transaction using contact server: " << contact_server << std::endl;
+
+        if (stubs_.find(contact_server) == stubs_.end()) {
+            std::cerr << "Error: No stub found for contact server: " << contact_server << std::endl;
+            return;
+        }
+
+        std::shared_ptr<twopc::TwoPCService::Stub> stub_ = stubs_[contact_server];
+        grpc::ClientContext context;
+        twopc::IntraTxnRequest request;
+        request.set_sender(from_account);
+        request.set_receiver(to_account);
+        request.set_amount(amount);
+        twopc::IntraTxnResponse response;
+        
+        try {
+            grpc::Status status = stub_->ProcessTxnIntra(&context, request, &response);
+            if (status.ok()) {
+                std::cout << "Transaction processed successfully" << std::endl;
+            } else {
+                std::cerr << "Transaction failed: " << status.error_message() << std::endl;
+            }
+        } catch (const std::exception& e) {
+            std::cerr << "Exception during transaction: " << e.what() << std::endl;
+        }
+
+    } else {
+        std::string contact_server1 = findContactServer(cluster1_servers, contact_servers);
+        std::string contact_server2 = findContactServer(cluster2_servers, contact_servers);
+
+        if (contact_server1.empty() || contact_server2.empty()) {
+            std::cerr << "Error: Could not find valid contact servers for cross-shard transaction!" << std::endl;
+            return;
+        }
+
+        std::cout << "Cross-shard transaction using contact servers: " 
+                  << contact_server1 << " and " << contact_server2 << std::endl;
+
+        if (stubs_.find(contact_server1) == stubs_.end() || stubs_.find(contact_server2) == stubs_.end()) {
+            std::cerr << "Error: Missing stubs for contact servers" << std::endl;
+            return;
+        }
+
+        std::shared_ptr<twopc::TwoPCService::Stub> stub1_ = stubs_[contact_server1];
+        std::shared_ptr<twopc::TwoPCService::Stub> stub2_ = stubs_[contact_server2];
+
+        // Cross-shard transaction implementation will go here
+    }
+}
+
+void Client::printBalance(int account_id) {
+    auto client = pool_->acquire();
+    auto db = (*client)["distributed_db"];
+
+    std::cout << "\nPrinting balance for account " << account_id << " across all servers:\n" << std::endl;
+
+    // Track which cluster we're in (1, 2, 3 etc.)
+    int current_cluster = 1;
+
+    for (const auto& [servers, range] : CLIENT_SHARD_MAPPING) {
+        std::cout << "Cluster C" << current_cluster << ":" << std::endl;
+        
+        for (const auto& server : servers) {
+            // Form collection name by combining server ID and cluster number
+            std::string collection_name = server + "C" + std::to_string(current_cluster);
+            try {
+                auto collection = db[collection_name];
+                
+                using bsoncxx::builder::basic::document;
+                using bsoncxx::builder::basic::kvp;
+                
+                document filter;
+                filter.append(kvp("id", account_id));
+                
+                auto doc = collection.find_one(filter.view());
+                
+                if (doc) {
+                    int balance = (*doc)["balance"].get_int32();
+                    std::cout << collection_name << ": " << balance << std::endl;
+                } else {
+                    std::cout << collection_name << ": Account not found" << std::endl;
+                }
+            } catch (const std::exception& e) {
+                std::cerr << "Error querying " << collection_name << ": " << e.what() << std::endl;
+            }
+        }
+        std::cout << std::endl;
+        current_cluster++;
+    }
+}

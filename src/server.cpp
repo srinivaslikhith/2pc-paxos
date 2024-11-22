@@ -10,9 +10,213 @@ std::string g_db_name;
 std::string g_collection_name;
 std::shared_ptr<mongocxx::pool> g_pool;
 
-Server::Server(std::shared_ptr<Database> db, const std::string& server_id, const std::string& cluster_id) 
-    : db_(db), server_id_(server_id), cluster_id_(cluster_id) {}
+void Server::initLockManager() {
+    for (const auto& [servers, range] : CLIENT_SHARD_MAPPING) {
+        if (std::find(servers.begin(), servers.end(), server_id_) != servers.end()) {
+            int low = range[0];
+            int high = range[1];
+            for(int account = low; account <= high; account++) {
+                lock_manager_[account] = false;
+            }
+            break;
+        }
+    }
+}
 
+Server::Server(std::shared_ptr<Database> db, const std::string& server_id, const std::string& cluster_id) 
+    : db_(db), server_id_(server_id), cluster_id_(cluster_id), ballotNum(server_id), acceptNum(), lastCommitedBallotNum(server_id), paxos_(server_id_), accepted_server_count_(0) {
+        initLockManager();
+    }
+
+grpc::Status Server::ProcessTxnIntra(grpc::ServerContext* context, const twopc::IntraTxnRequest* request, twopc::IntraTxnResponse* response) {
+    // send prepare by incrementing ballotnumber to everyone in cluster.
+    std::lock_guard<std::mutex> lock(txn_mutex_);
+    int promise_count = 0;
+    int quorom_size = 0;
+    std::string txn = request->sender() +  "," + request->receiver() + "," + std::to_string(request->amount());
+    paxos_.InitiatePaxos(server_id_, ballotNum, lastCommitedBallotNum, &quorom_size, &promise_count, db_);
+    std::cout << "promise received from " << promise_count << std::endl; 
+
+    if (promise_count >= quorom_size/2 )
+    {  
+        // send accept msgs to all other servers
+        if (lock_manager_[std::stoi(request->sender())] != 0 && lock_manager_[std::stoi(request->receiver())] != 0)
+        {
+            std::cout << "sender and receiver are locked. ABORT!!!\n";
+            // may be retry queue mechanism to be implemented here
+
+            return grpc::Status::OK;
+        }
+        auto client = db_->pool_->acquire();
+        auto collection = (*client)[db_->db_name_][db_->getCollectionName()];
+        auto sender_doc = collection.find_one(
+            bsoncxx::builder::stream::document{} << "id" << std::stoi(request->sender()) 
+            << bsoncxx::builder::stream::finalize
+        );
+
+        if (sender_doc->view()["balance"].get_int32() < request->amount()) {
+            std::cout << "Insufficient balance. ABORT!!!\n";
+            return grpc::Status::OK;
+        }
+
+        // acquire locks
+        lock_manager_[std::stoi(request->sender())] = ballotNum.sequence_number;
+        lock_manager_[std::stoi(request->receiver())] = ballotNum.sequence_number;
+
+
+        paxos_.PropogateAccept(ballotNum, &accepted_server_count_, request->sender(), request->receiver());
+
+        //check accepted count and move to decide phase
+        std::cout<<"accepted count is "<<accepted_server_count_<<std::endl;
+        if (accepted_server_count_ >= quorom_size/2) {
+            paxos_.PropogateDecide(ballotNum, txn);
+        }
+    }
+
+    return grpc::Status::OK;
+
+}
+
+grpc::Status Server::IntraPrepare(grpc::ServerContext* context, const twopc::IntraPrepareRequest* request, twopc::IntraPrepareResponse* response) {
+    // handle thereceived prepare
+    if (!is_alive_){
+        return grpc::Status(grpc::StatusCode::UNAVAILABLE, "Server is disconnected.");
+    }
+    int proposer_last_commited_seq_number = std::stoi(request->lastcommitedballotnum().sequencenumber());
+    if (lastCommitedBallotNum.sequence_number > proposer_last_commited_seq_number ) {
+        std::cout<<ballotNum.server_id << " is more updated than proposer " << request->ballotnum().serverid() << " sending catchup" << std::endl;
+        response->set_shouldcatchup(true);
+        response->set_server_id(server_id_);
+        auto it = std::next(db_->transactionBlocks.begin(), proposer_last_commited_seq_number);
+        for (; it != db_->transactionBlocks.end(); ++it) {
+            twopc::Transaction* txn = response->mutable_catchupblocks()->add_transactions();
+            const Transaction& current_txn = *it;
+            
+            txn->set_sender(current_txn.sender);
+            txn->set_receiver(current_txn.receiver);
+            txn->set_amount(current_txn.amount);
+            txn->set_txnid(current_txn.txn_id);
+        }
+        return grpc::Status::OK;
+    }
+    // update my ballot
+    ballotNum.sequence_number = std::stoi(request->ballotnum().sequencenumber());
+
+    // set current ballotnum
+    twopc::BallotG* n = response->mutable_ballotnum();
+    n->set_sequencenumber(std::to_string(ballotNum.sequence_number));
+    n->set_serverid(ballotNum.server_id);
+
+    // set lasat commited ballot num
+    twopc::BallotG* ln = response->mutable_lastcommitedballotnum();
+    n->set_sequencenumber(std::to_string(lastCommitedBallotNum.sequence_number));
+    n->set_serverid(lastCommitedBallotNum.server_id);
+
+    response->set_server_id(server_id_);
+    std::cout<<"ballot updated to < " << std::to_string(ballotNum.sequence_number) << ", " << ballotNum.server_id << ">" << std::endl;
+    return grpc::Status::OK;
+
+}
+
+grpc::Status Server::IntraAccept(grpc::ServerContext* context, const twopc::IntraAcceptRequest* request, twopc::IntraAcceptResponse* response) {
+    //handle accept
+    if (!is_alive_){
+        return grpc::Status(grpc::StatusCode::UNAVAILABLE, "Server is disconnected.");
+    }
+    auto is_locked = [this](int lock) { return lock != 0 && lock != ballotNum.sequence_number; };
+
+    if (is_locked(lock_manager_[std::stoi(request->sender())]) && 
+        is_locked(lock_manager_[std::stoi(request->receiver())])) {
+        std::cout << "sender and receiver are locked. Accept ABORT!!!\n";
+        return grpc::Status(grpc::StatusCode::UNAVAILABLE, "Accept ABORT!!!");
+    }
+    // acquire locks
+    lock_manager_[std::stoi(request->sender())] = true;
+    lock_manager_[std::stoi(request->receiver())] = true;
+    return grpc::Status::OK;
+}
+
+grpc::Status Server::IntraDecide(grpc::ServerContext* context, 
+                                const twopc::IntraDecideRequest* request, 
+                                twopc::IntraDecideResponse* response) {
+    if (!is_alive_){
+        return grpc::Status(grpc::StatusCode::UNAVAILABLE, "Server is disconnected.");
+    }
+    std::string txn = request->txn();
+    std::stringstream ss(txn);
+    std::string temp;
+    std::vector<std::string> parts;
+    
+    while (getline(ss, temp, ',')) {
+        parts.push_back(temp);
+    }
+    
+    int sender = std::stoi(parts[0]);
+    int receiver = std::stoi(parts[1]);
+    int amount = std::stoi(parts[2]);
+
+    try {
+        auto client = db_->pool_->acquire();
+        auto collection = (*client)[db_->db_name_][db_->getCollectionName()];
+
+        // Get sender's balance
+        auto sender_doc = collection.find_one(
+            bsoncxx::builder::stream::document{} << "id" << sender 
+            << bsoncxx::builder::stream::finalize
+        );
+        
+        // Get receiver's balance
+        auto receiver_doc = collection.find_one(
+            bsoncxx::builder::stream::document{} << "id" << receiver 
+            << bsoncxx::builder::stream::finalize
+        );
+
+        int sender_balance = sender_doc->view()["balance"].get_int32();
+        int receiver_balance = receiver_doc->view()["balance"].get_int32();
+
+        // Update sender
+        collection.update_one(
+            bsoncxx::builder::stream::document{} << "id" << sender 
+            << bsoncxx::builder::stream::finalize,
+            bsoncxx::builder::stream::document{} << "$set" 
+            << bsoncxx::builder::stream::open_document 
+            << "balance" << (sender_balance - amount)
+            << bsoncxx::builder::stream::close_document 
+            << bsoncxx::builder::stream::finalize
+        );
+
+        // Update receiver
+        collection.update_one(
+            bsoncxx::builder::stream::document{} << "id" << receiver 
+            << bsoncxx::builder::stream::finalize,
+            bsoncxx::builder::stream::document{} << "$set" 
+            << bsoncxx::builder::stream::open_document 
+            << "balance" << (receiver_balance + amount)
+            << bsoncxx::builder::stream::close_document 
+            << bsoncxx::builder::stream::finalize
+        );
+
+        // Release locks and update last commited ballot
+        lock_manager_[sender] = 0;
+        lock_manager_[receiver] = 0;
+        lastCommitedBallotNum.sequence_number = ballotNum.sequence_number;
+        std::cout << "Released Locks and updated Last Commited  ballot.\n";
+        return grpc::Status::OK;
+
+    } catch (const std::exception& e) {
+        std::cerr << "Error in transaction: " << e.what() << std::endl;
+        return grpc::Status(grpc::StatusCode::INTERNAL, "Database error");
+    }
+}
+
+grpc::Status Server::Connect(grpc::ServerContext* context, const twopc::ConnectRequest* request, twopc::ConnectResponse* response) {
+    is_alive_ = request->is_alive();
+    std::cout << "Received Connect request. Setting server state to: " 
+              << (is_alive_ ? "alive" : "inactive") << std::endl;
+    
+    response->set_success(true);
+    return grpc::Status::OK;
+}
 void RunServer(const std::string& server_address, std::shared_ptr<Database> db, 
               const std::string& server_id, const std::string& cluster_id) {
     Server service(db, server_id, cluster_id);
@@ -31,6 +235,11 @@ void dropCollection() {
         auto db = (*client)[g_db_name];
         db[g_collection_name].drop();
         std::cout << "Dropped collection: " << g_collection_name << std::endl;
+        db["client_shard_mapping"].drop();
+        std::cout << "Dropped collection: client_shard_mapping" << std::endl;
+        
+        db["server_port_mapping"].drop();
+        std::cout << "Dropped collection: server_port_mapping" << std::endl;
     } catch (const std::exception& e) {
         std::cerr << "Error dropping collection: " << e.what() << std::endl;
     }

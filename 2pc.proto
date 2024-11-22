@@ -10,4 +10,81 @@ service TwoPCService {
     // We'll add actual RPC methods here later
     // For now, keeping it empty to test basic setup
     rpc Ping(Empty) returns (Empty) {}
+    rpc ProcessTxnIntra(IntraTxnRequest) returns (IntraTxnResponse);
+    rpc IntraPrepare (IntraPrepareRequest) returns (IntraPrepareResponse);
+    rpc IntraAccept (IntraAcceptRequest) returns (IntraAcceptResponse);
+    rpc IntraDecide (IntraDecideRequest) returns (IntraDecideResponse);
+    rpc Connect(ConnectRequest) returns (ConnectResponse);
+}
+
+message ConnectRequest {
+    bool is_alive = 1;
+}
+
+message ConnectResponse {
+    bool success = 1;
+}
+
+message IntraTxnRequest {
+    string sender = 1;
+    string receiver = 2;
+    int64 amount = 3;
+}
+
+message Transaction {
+    string sender = 1;
+    string receiver = 2;
+    int32 amount = 3;
+    string txnId = 4;
+}
+
+message Block {
+    repeated Transaction transactions = 1;
+}
+
+
+message IntraTxnResponse {
+    string status = 1;
+}
+
+message BallotG {
+    string sequenceNumber = 1;
+    string serverId = 2;
+
+}
+message IntraPrepareRequest {
+    BallotG ballotNum = 1;
+    BallotG lastCommitedBallotNum = 2;
+}
+
+message IntraPrepareResponse {
+    string server_id = 1;
+    BallotG ballotNum = 2;
+    BallotG acceptNum = 3;
+    BallotG lastCommitedBallotNum = 4;
+    bool shouldCatchup = 5;
+    Block catchupBlocks = 6;
+    Block acceptVal = 7;
+
+
+}
+
+message IntraAcceptRequest {
+    string sender = 1;
+    string receiver = 2;
+    BallotG ballotNum = 3;
+
+}
+
+message IntraAcceptResponse {
+    string status = 1;
+}
+
+message IntraDecideRequest{
+    string txn = 1;
+    BallotG ballotNum = 2;
+}
+
+message IntraDecideResponse {
+
 }

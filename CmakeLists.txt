@@ -13,9 +13,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Include directories for headers
 include_directories(
     ${MONGOCXX_INCLUDE_DIRS}
-    ${Protobuf_INCLUDE_DIRS} 
+    ${Protobuf_INCLUDE_DIRS}
     ${gRPC_INCLUDE_DIRS}
-    proto/headers 
+    proto/headers
     headers
 )
 
@@ -26,16 +26,26 @@ set(PROTO_SRC
 )
 
 # Add the launcher executable
-add_executable(launcher 
-    src/main.cpp 
+add_executable(launcher
+    src/main.cpp
     src/config.cpp
     ${PROTO_SRC}
 )
 
 # Add the server executable
-add_executable(server 
-    src/server.cpp 
-    src/database.cpp 
+add_executable(server
+    src/server.cpp
+    src/database.cpp
+    src/config.cpp
+    src/paxos.cpp
+    ${PROTO_SRC}
+)
+
+# Add the client executable
+add_executable(client
+    src/client_main.cpp
+    src/client.cpp
+    src/client_helper.cpp
     src/config.cpp
     ${PROTO_SRC}
 )
@@ -55,4 +65,26 @@ target_link_libraries(server
     gRPC::grpc++
     gRPC::grpc++_reflection
     -L/opt/homebrew/Cellar/mongo-cxx-driver/3.10.2/lib
+)
+
+# Link libraries for client
+target_link_libraries(client
+    ${MONGOCXX_LIBRARIES}
+    ${Protobuf_LIBRARIES}
+    gRPC::grpc++
+    gRPC::grpc++_reflection
+    -L/opt/homebrew/Cellar/mongo-cxx-driver/3.10.2/lib
+)
+
+# Copy transactions.csv to build directory
+configure_file(${CMAKE_SOURCE_DIR}/files/transactions.csv
+               ${CMAKE_BINARY_DIR}/transactions.csv
+               COPYONLY)
+
+# Add a custom command to ensure the file is copied when building
+add_custom_command(
+    TARGET client POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy
+            ${CMAKE_SOURCE_DIR}/files/transactions.csv
+            ${CMAKE_BINARY_DIR}/transactions.csv
 )
