@@ -12,6 +12,7 @@
 #include <bsoncxx/builder/basic/kvp.hpp>
 #include <bsoncxx/json.hpp>
 #include "config.h"
+#include <bsoncxx/types.hpp>
 using bsoncxx::builder::basic::kvp;
 
 struct Transaction{
@@ -44,6 +45,7 @@ public:
     int getClusterId() const { 
         return cluster_id_; 
     }
+    void updateBalances(const std::string& sender_id, const std::string& receiver_id, int amount);
     void initializeClusterData();
     void initClientShardMapping();
     void persistClientShardMapping();

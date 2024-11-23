@@ -341,3 +341,45 @@ void Database::initializeClusterData() {
         throw;
     }
 }
+
+void Database::updateBalances(const std::string& sender_id, const std::string& receiver_id, int amount) {
+    using bsoncxx::builder::basic::document;
+    using bsoncxx::builder::basic::kvp;
+    using bsoncxx::builder::basic::make_document;
+
+    auto client = pool_->acquire();
+    auto collection = (*client)[db_name_][collection_name_];
+
+    try {
+        // Get sender's balance
+        auto filter_sender = make_document(kvp("id", std::stoi(sender_id)));
+        auto sender_doc = collection.find_one(filter_sender.view());
+
+        // Get receiver's balance
+        auto filter_receiver = make_document(kvp("id", std::stoi(receiver_id)));
+        auto receiver_doc = collection.find_one(filter_receiver.view());
+
+        if (sender_doc && receiver_doc) {
+            int sender_balance = (*sender_doc)["balance"].get_int32();
+            int receiver_balance = (*receiver_doc)["balance"].get_int32();
+
+            // Update sender
+            auto update_sender = make_document(
+                kvp("$set", make_document(
+                    kvp("balance", sender_balance - amount)
+                ))
+            );
+            collection.update_one(filter_sender.view(), update_sender.view());
+
+            // Update receiver
+            auto update_receiver = make_document(
+                kvp("$set", make_document(
+                    kvp("balance", receiver_balance + amount)
+                ))
+            );
+            collection.update_one(filter_receiver.view(), update_receiver.view());
+        }
+    } catch (const std::exception& e) {
+        throw std::runtime_error("Error updating balances: " + std::string(e.what()));
+    }
+}

@@ -15,6 +15,14 @@ service TwoPCService {
     rpc IntraAccept (IntraAcceptRequest) returns (IntraAcceptResponse);
     rpc IntraDecide (IntraDecideRequest) returns (IntraDecideResponse);
     rpc Connect(ConnectRequest) returns (ConnectResponse);
+    rpc Catchup (CatchupRequest) returns (CatchupResponse);
+}
+message CatchupRequest {
+    BallotG lastCommitedBallotNum = 1;
+}
+
+message CatchupResponse {
+    Block catchupBlocks = 1;
 }
 
 message ConnectRequest {

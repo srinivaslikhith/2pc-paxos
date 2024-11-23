@@ -28,6 +28,7 @@ static const char* TwoPCService_method_names[] = {
   "/twopc.TwoPCService/IntraAccept",
   "/twopc.TwoPCService/IntraDecide",
   "/twopc.TwoPCService/Connect",
+  "/twopc.TwoPCService/Catchup",
 };
 
 std::unique_ptr< TwoPCService::Stub> TwoPCService::NewStub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options) {
@@ -43,6 +44,7 @@ TwoPCService::Stub::Stub(const std::shared_ptr< ::grpc::ChannelInterface>& chann
   , rpcmethod_IntraAccept_(TwoPCService_method_names[3], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
   , rpcmethod_IntraDecide_(TwoPCService_method_names[4], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
   , rpcmethod_Connect_(TwoPCService_method_names[5], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_Catchup_(TwoPCService_method_names[6], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
   {}
 
 ::grpc::Status TwoPCService::Stub::Ping(::grpc::ClientContext* context, const ::twopc::Empty& request, ::twopc::Empty* response) {
@@ -183,6 +185,29 @@ void TwoPCService::Stub::async::Connect(::grpc::ClientContext* context, const ::
   return result;
 }
 
+::grpc::Status TwoPCService::Stub::Catchup(::grpc::ClientContext* context, const ::twopc::CatchupRequest& request, ::twopc::CatchupResponse* response) {
+  return ::grpc::internal::BlockingUnaryCall< ::twopc::CatchupRequest, ::twopc::CatchupResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_Catchup_, context, request, response);
+}
+
+void TwoPCService::Stub::async::Catchup(::grpc::ClientContext* context, const ::twopc::CatchupRequest* request, ::twopc::CatchupResponse* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::twopc::CatchupRequest, ::twopc::CatchupResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_Catchup_, context, request, response, std::move(f));
+}
+
+void TwoPCService::Stub::async::Catchup(::grpc::ClientContext* context, const ::twopc::CatchupRequest* request, ::twopc::CatchupResponse* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_Catchup_, context, request, response, reactor);
+}
+
+::grpc::ClientAsyncResponseReader< ::twopc::CatchupResponse>* TwoPCService::Stub::PrepareAsyncCatchupRaw(::grpc::ClientContext* context, const ::twopc::CatchupRequest& request, ::grpc::CompletionQueue* cq) {
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::twopc::CatchupResponse, ::twopc::CatchupRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_Catchup_, context, request);
+}
+
+::grpc::ClientAsyncResponseReader< ::twopc::CatchupResponse>* TwoPCService::Stub::AsyncCatchupRaw(::grpc::ClientContext* context, const ::twopc::CatchupRequest& request, ::grpc::CompletionQueue* cq) {
+  auto* result =
+    this->PrepareAsyncCatchupRaw(context, request, cq);
+  result->StartCall();
+  return result;
+}
+
 TwoPCService::Service::Service() {
   AddMethod(new ::grpc::internal::RpcServiceMethod(
       TwoPCService_method_names[0],
@@ -244,6 +269,16 @@ TwoPCService::Service::Service() {
              ::twopc::ConnectResponse* resp) {
                return service->Connect(ctx, req, resp);
              }, this)));
+  AddMethod(new ::grpc::internal::RpcServiceMethod(
+      TwoPCService_method_names[6],
+      ::grpc::internal::RpcMethod::NORMAL_RPC,
+      new ::grpc::internal::RpcMethodHandler< TwoPCService::Service, ::twopc::CatchupRequest, ::twopc::CatchupResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
+          [](TwoPCService::Service* service,
+             ::grpc::ServerContext* ctx,
+             const ::twopc::CatchupRequest* req,
+             ::twopc::CatchupResponse* resp) {
+               return service->Catchup(ctx, req, resp);
+             }, this)));
 }
 
 TwoPCService::Service::~Service() {
@@ -285,6 +320,13 @@ TwoPCService::Service::~Service() {
 }
 
 ::grpc::Status TwoPCService::Service::Connect(::grpc::ServerContext* context, const ::twopc::ConnectRequest* request, ::twopc::ConnectResponse* response) {
+  (void) context;
+  (void) request;
+  (void) response;
+  return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+}
+
+::grpc::Status TwoPCService::Service::Catchup(::grpc::ServerContext* context, const ::twopc::CatchupRequest* request, ::twopc::CatchupResponse* response) {
   (void) context;
   (void) request;
   (void) response;

@@ -34,8 +34,19 @@ grpc::Status Server::ProcessTxnIntra(grpc::ServerContext* context, const twopc::
     int promise_count = 0;
     int quorom_size = 0;
     std::string txn = request->sender() +  "," + request->receiver() + "," + std::to_string(request->amount());
-    paxos_.InitiatePaxos(server_id_, ballotNum, lastCommitedBallotNum, &quorom_size, &promise_count, db_);
+    bool catch_up = true;
+    int paxos_count = 0;
+    while(catch_up)
+    {
+        if (paxos_count > 2) 
+            break;
+        catch_up = paxos_.InitiatePaxos(server_id_, ballotNum, lastCommitedBallotNum, &quorom_size, &promise_count, db_);
+        //std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        paxos_count++;
+    }
     std::cout << "promise received from " << promise_count << std::endl; 
+
+
 
     if (promise_count >= quorom_size/2 )
     {  
@@ -71,6 +82,7 @@ grpc::Status Server::ProcessTxnIntra(grpc::ServerContext* context, const twopc::
         if (accepted_server_count_ >= quorom_size/2) {
             paxos_.PropogateDecide(ballotNum, txn);
         }
+        accepted_server_count_ = 0;
     }
 
     return grpc::Status::OK;
@@ -85,6 +97,8 @@ grpc::Status Server::IntraPrepare(grpc::ServerContext* context, const twopc::Int
     int proposer_last_commited_seq_number = std::stoi(request->lastcommitedballotnum().sequencenumber());
     if (lastCommitedBallotNum.sequence_number > proposer_last_commited_seq_number ) {
         std::cout<<ballotNum.server_id << " is more updated than proposer " << request->ballotnum().serverid() << " sending catchup" << std::endl;
+        std::cout << "received last commited number is " << proposer_last_commited_seq_number << "My last commited number is " << lastCommitedBallotNum.sequence_number <<std::endl;
+        std::cout << "size of txns is " << db_->transactionBlocks.size() << std::endl;
         response->set_shouldcatchup(true);
         response->set_server_id(server_id_);
         auto it = std::next(db_->transactionBlocks.begin(), proposer_last_commited_seq_number);
@@ -96,8 +110,12 @@ grpc::Status Server::IntraPrepare(grpc::ServerContext* context, const twopc::Int
             txn->set_receiver(current_txn.receiver);
             txn->set_amount(current_txn.amount);
             txn->set_txnid(current_txn.txn_id);
+            std::cout << "added txn of txn id: " << current_txn.txn_id << "Catchup blocks\n";
         }
         return grpc::Status::OK;
+    }
+    else if (lastCommitedBallotNum.sequence_number < proposer_last_commited_seq_number) {
+        paxos_.Synchronise(lastCommitedBallotNum, ballotNum,  db_, request->ballotnum().serverid());
     }
     // update my ballot
     ballotNum.sequence_number = std::stoi(request->ballotnum().sequencenumber());
@@ -136,76 +154,31 @@ grpc::Status Server::IntraAccept(grpc::ServerContext* context, const twopc::Intr
     return grpc::Status::OK;
 }
 
-grpc::Status Server::IntraDecide(grpc::ServerContext* context, 
-                                const twopc::IntraDecideRequest* request, 
+grpc::Status Server::IntraDecide(grpc::ServerContext* context,
+                                const twopc::IntraDecideRequest* request,
                                 twopc::IntraDecideResponse* response) {
-    if (!is_alive_){
+    if (!is_alive_) {
         return grpc::Status(grpc::StatusCode::UNAVAILABLE, "Server is disconnected.");
     }
+
     std::string txn = request->txn();
     std::stringstream ss(txn);
     std::string temp;
     std::vector<std::string> parts;
-    
     while (getline(ss, temp, ',')) {
         parts.push_back(temp);
     }
-    
-    int sender = std::stoi(parts[0]);
-    int receiver = std::stoi(parts[1]);
-    int amount = std::stoi(parts[2]);
 
     try {
-        auto client = db_->pool_->acquire();
-        auto collection = (*client)[db_->db_name_][db_->getCollectionName()];
-
-        // Get sender's balance
-        auto sender_doc = collection.find_one(
-            bsoncxx::builder::stream::document{} << "id" << sender 
-            << bsoncxx::builder::stream::finalize
-        );
-        
-        // Get receiver's balance
-        auto receiver_doc = collection.find_one(
-            bsoncxx::builder::stream::document{} << "id" << receiver 
-            << bsoncxx::builder::stream::finalize
-        );
-
-        int sender_balance = sender_doc->view()["balance"].get_int32();
-        int receiver_balance = receiver_doc->view()["balance"].get_int32();
-
-        // Update sender
-        collection.update_one(
-            bsoncxx::builder::stream::document{} << "id" << sender 
-            << bsoncxx::builder::stream::finalize,
-            bsoncxx::builder::stream::document{} << "$set" 
-            << bsoncxx::builder::stream::open_document 
-            << "balance" << (sender_balance - amount)
-            << bsoncxx::builder::stream::close_document 
-            << bsoncxx::builder::stream::finalize
-        );
-
-        // Update receiver
-        collection.update_one(
-            bsoncxx::builder::stream::document{} << "id" << receiver 
-            << bsoncxx::builder::stream::finalize,
-            bsoncxx::builder::stream::document{} << "$set" 
-            << bsoncxx::builder::stream::open_document 
-            << "balance" << (receiver_balance + amount)
-            << bsoncxx::builder::stream::close_document 
-            << bsoncxx::builder::stream::finalize
-        );
-
-        // Release locks and update last commited ballot
-        lock_manager_[sender] = 0;
-        lock_manager_[receiver] = 0;
+        db_->updateBalances(parts[0], parts[1], std::stoi(parts[2]));
+        db_->transactionBlocks.push_back(Transaction(parts[0], parts[1], std::stoi(parts[2])));
+        lock_manager_[std::stoi(parts[0])] = 0;
+        lock_manager_[std::stoi(parts[1])] = 0;
         lastCommitedBallotNum.sequence_number = ballotNum.sequence_number;
-        std::cout << "Released Locks and updated Last Commited  ballot.\n";
+        
         return grpc::Status::OK;
-
     } catch (const std::exception& e) {
-        std::cerr << "Error in transaction: " << e.what() << std::endl;
-        return grpc::Status(grpc::StatusCode::INTERNAL, "Database error");
+        return grpc::Status(grpc::StatusCode::INTERNAL, e.what());
     }
 }
 
@@ -217,6 +190,28 @@ grpc::Status Server::Connect(grpc::ServerContext* context, const twopc::ConnectR
     response->set_success(true);
     return grpc::Status::OK;
 }
+
+grpc::Status Server::Catchup(grpc::ServerContext* context, const twopc::CatchupRequest* request, twopc::CatchupResponse* response) {
+    if (!is_alive_){
+        return grpc::Status(grpc::StatusCode::UNAVAILABLE, "Server is disconnected.");
+    }
+    int proposer_last_commited_seq_number = std::stoi(request->lastcommitedballotnum().sequencenumber());
+    if (lastCommitedBallotNum.sequence_number > proposer_last_commited_seq_number ) {
+        auto it = std::next(db_->transactionBlocks.begin(), proposer_last_commited_seq_number);
+        for (; it != db_->transactionBlocks.end(); ++it) {
+            twopc::Transaction* txn = response->mutable_catchupblocks()->add_transactions();
+            const Transaction& current_txn = *it;
+            
+            txn->set_sender(current_txn.sender);
+            txn->set_receiver(current_txn.receiver);
+            txn->set_amount(current_txn.amount);
+            txn->set_txnid(current_txn.txn_id);
+            std::cout << "added txn of txn id: " << current_txn.txn_id << "Catchup blocks\n";
+        }
+    }
+    return grpc::Status::OK;
+}
+
 void RunServer(const std::string& server_address, std::shared_ptr<Database> db, 
               const std::string& server_id, const std::string& cluster_id) {
     Server service(db, server_id, cluster_id);

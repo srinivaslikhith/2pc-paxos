@@ -16,7 +16,7 @@ ServerClient::ServerClient(std::shared_ptr<grpc::Channel> channel)
         : stub_(twopc::TwoPCService::NewStub(channel)) {}
 
 bool ServerClient::Prepare(twopc::IntraPrepareRequest& request, int* quorom_size, int* promise_count) {
-    
+    std::cout << "calling prepare now\n";
     twopc::IntraPrepareResponse response;
     grpc::ClientContext context;
     grpc::Status status = stub_->IntraPrepare(&context, request, &response);
@@ -24,7 +24,6 @@ bool ServerClient::Prepare(twopc::IntraPrepareRequest& request, int* quorom_size
     Ballot accept_num;
     bool got_catchup = false;
     if (status.ok()) {
-        (*quorom_size)++;
         if (response.shouldcatchup()) {
             // get the largest catchup block list
             got_catchup = true;
@@ -32,6 +31,7 @@ bool ServerClient::Prepare(twopc::IntraPrepareRequest& request, int* quorom_size
             catchup_instance.UpdateLargestCatchup(response);
         }
         else {
+            (*quorom_size)++;
             (*promise_count)++;
             if (!response.has_acceptnum()) {
                 std::cout << "Received Promise from server " << response.server_id() << "\n";
@@ -64,7 +64,13 @@ void ServerClient::Decide(twopc::IntraDecideRequest& request){
     stub_->IntraDecide(&context, request, &response);
 }
 
-void Paxos::InitiatePaxos(std::string& server_id_, Ballot& ballotNum, Ballot& lastCommitedBallotNum, int* quorom_size, int* promise_count, std::shared_ptr<Database>& db_){
+bool ServerClient::RequestCatchup(twopc::CatchupRequest& request, twopc::CatchupResponse& response) {
+    grpc::ClientContext context;
+    grpc::Status status = stub_->Catchup(&context, request, &response);
+    return status.ok();
+}
+
+bool Paxos::InitiatePaxos(std::string& server_id_, Ballot& ballotNum, Ballot& lastCommitedBallotNum, int* quorom_size, int* promise_count, std::shared_ptr<Database>& db_){
     std::cout << "Initiating Paxos protocol" << std::endl;
     ballotNum.sequence_number++;
 
@@ -103,16 +109,19 @@ void Paxos::InitiatePaxos(std::string& server_id_, Ballot& ballotNum, Ballot& la
     }
 
     if (catchup) {
-        *(promise_count) = 0;
+        std::cout << "got cathup resetting promise and quorom vars\n";
+        *promise_count = 0;
+        *quorom_size = 0;
     }
 
     if (catchup_instance.largestCatchup.size() > 0) {
-        std::cout << "Catching up and propogating.\n";
-        // catchup_instance.UpdateDatastore(db, b_num, last_commited_b_num);
-        // // now need to update other servers
-        // PropogateCatchup(db, b_num);
+        std::cout << "Catching up.\n";
+        catchup_instance.UpdateDatastore(db_, ballotNum, lastCommitedBallotNum);
+        std::cout << "ballot and last commited ballot after catchup are " << ballotNum.sequence_number << lastCommitedBallotNum.sequence_number << "\n.";
     }
 
+
+    return catchup;
 
 
 }
@@ -176,4 +185,28 @@ void Paxos::PropogateDecide(Ballot& b_num, std::string& txn) {
         f.get();
     }
 
+}
+
+void Paxos::Synchronise(Ballot& last_commited_ballot, Ballot& ballotNum, std::shared_ptr<Database>& db_, std::string leader) {
+    twopc::CatchupRequest request;
+    twopc::CatchupResponse response;
+
+    twopc::BallotG* ballotNum1 = request.mutable_lastcommitedballotnum();
+    ballotNum1->set_sequencenumber(std::to_string(last_commited_ballot.sequence_number));
+    ballotNum1->set_serverid(last_commited_ballot.server_id);
+
+    ServerClient client(grpc::CreateChannel(SERVER_PORT_MAPPING[leader], grpc::InsecureChannelCredentials()));
+    bool success = client.RequestCatchup(request, response);
+
+    if (success) {
+        std::cout << "Server " << leader << " sent catchup blocks.\n";
+        catchup_instance.UpdateLargestCatchup1(response);
+
+        if (!catchup_instance.largestCatchup.empty()) {
+            std::cout << "Catching up.\n";
+            catchup_instance.UpdateDatastore(db_, ballotNum, last_commited_ballot);
+            std::cout << "Ballot and last committed ballot after catchup are " 
+                      << ballotNum.sequence_number << " " << last_commited_ballot.sequence_number << ".\n";
+        }
+    }
 }

@@ -26,6 +26,7 @@ class ServerClient {
         bool Prepare(twopc::IntraPrepareRequest& request, int* quorom_size, int* promise_count);
         bool Accept(twopc::IntraAcceptRequest& request, int* acceptCount);
         void Decide(twopc::IntraDecideRequest& request);
+        bool RequestCatchup(twopc::CatchupRequest& request, twopc::CatchupResponse& response);
     private:
         std::unique_ptr<twopc::TwoPCService::Stub> stub_;
 };
@@ -35,15 +36,17 @@ class Paxos {
         Paxos(std::string& server_id);
         std::vector<std::string> cluster_servers_;
         std::string server_id_;
-        void InitiatePaxos(std::string& server_id_, Ballot& ballotNum, Ballot& lastCommitedBallotNum, int* quorom_size, int* promise_count, std::shared_ptr<Database>& db_);
+        bool InitiatePaxos(std::string& server_id_, Ballot& ballotNum, Ballot& lastCommitedBallotNum, int* quorom_size, int* promise_count, std::shared_ptr<Database>& db_);
         void PropogateAccept(Ballot& b_num, int* acceptCount, std::string sender, std::string receiver);
         void PropogateDecide(Ballot& b_num, std::string& txn);
+        void Synchronise(Ballot& last_commited_ballot, Ballot& ballotNum, std::shared_ptr<Database>& db_, std::string leader);
 };
 
 class CatchUp {
     public:
         std::list<Transaction> largestCatchup;
         void UpdateLargestCatchup(twopc::IntraPrepareResponse& response) {
+            std::cout<< "Received txns count of " << response.catchupblocks().transactions_size() << " from " << response.server_id() << std::endl;
             if (response.catchupblocks().transactions_size() > largestCatchup.size()) {
                 largestCatchup.clear();
                 for (auto& txn : response.catchupblocks().transactions()) {
@@ -51,14 +54,26 @@ class CatchUp {
                 }
             }
         }
-        void UpdateDatastore(Database& db, Ballot& b_num, Ballot& last_commited_ballot_num) {
-            for (auto& txn : largestCatchup) {
-                db.transactionBlocks.push_back(txn);
+        void UpdateLargestCatchup1(twopc::CatchupResponse& response) {
+            if (response.catchupblocks().transactions_size() > largestCatchup.size()) {
+                largestCatchup.clear();
+                for (auto& txn : response.catchupblocks().transactions()) {
+                    largestCatchup.push_back(Transaction(txn.sender(), txn.receiver(), txn.amount(), txn.txnid()));
+                }
             }
-            //clear largest_catchup
+        }
+        void UpdateDatastore(std::shared_ptr<Database>& db, Ballot& b_num, Ballot& last_commited_ballot_num) {
+            for (auto& txn : largestCatchup) {
+                try {
+                    db->updateBalances(txn.sender, txn.receiver, txn.amount);
+                    db->transactionBlocks.push_back(txn);
+                } catch (const std::exception& e) {
+                    std::cerr << "Error updating transaction: " << e.what() << std::endl;
+                }
+            }
+
             largestCatchup.clear();
-            b_num.sequence_number = db.transactionBlocks.size();
-            last_commited_ballot_num.sequence_number = db.transactionBlocks.size();
-            // db->updateBalances();
+            b_num.sequence_number = db->transactionBlocks.size();
+            last_commited_ballot_num.sequence_number = db->transactionBlocks.size();
         }
 };

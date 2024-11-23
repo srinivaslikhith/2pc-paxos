@@ -57,6 +57,12 @@ extern BallotGDefaultTypeInternal _BallotG_default_instance_;
 class Block;
 struct BlockDefaultTypeInternal;
 extern BlockDefaultTypeInternal _Block_default_instance_;
+class CatchupRequest;
+struct CatchupRequestDefaultTypeInternal;
+extern CatchupRequestDefaultTypeInternal _CatchupRequest_default_instance_;
+class CatchupResponse;
+struct CatchupResponseDefaultTypeInternal;
+extern CatchupResponseDefaultTypeInternal _CatchupResponse_default_instance_;
 class ConnectRequest;
 struct ConnectRequestDefaultTypeInternal;
 extern ConnectRequestDefaultTypeInternal _ConnectRequest_default_instance_;
@@ -161,7 +167,7 @@ class Transaction final : public ::google::protobuf::Message
     return reinterpret_cast<const Transaction*>(
         &_Transaction_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 4;
+  static constexpr int kIndexInFileMessages = 6;
   friend void swap(Transaction& a, Transaction& b) { a.Swap(&b); }
   inline void Swap(Transaction* other) {
     if (other == this) return;
@@ -403,7 +409,7 @@ class IntraTxnResponse final : public ::google::protobuf::Message
     return reinterpret_cast<const IntraTxnResponse*>(
         &_IntraTxnResponse_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 6;
+  static constexpr int kIndexInFileMessages = 8;
   friend void swap(IntraTxnResponse& a, IntraTxnResponse& b) { a.Swap(&b); }
   inline void Swap(IntraTxnResponse* other) {
     if (other == this) return;
@@ -597,7 +603,7 @@ class IntraTxnRequest final : public ::google::protobuf::Message
     return reinterpret_cast<const IntraTxnRequest*>(
         &_IntraTxnRequest_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 3;
+  static constexpr int kIndexInFileMessages = 5;
   friend void swap(IntraTxnRequest& a, IntraTxnRequest& b) { a.Swap(&b); }
   inline void Swap(IntraTxnRequest* other) {
     if (other == this) return;
@@ -820,7 +826,7 @@ class IntraDecideResponse final : public ::google::protobuf::internal::ZeroField
     return reinterpret_cast<const IntraDecideResponse*>(
         &_IntraDecideResponse_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 13;
+  static constexpr int kIndexInFileMessages = 15;
   friend void swap(IntraDecideResponse& a, IntraDecideResponse& b) { a.Swap(&b); }
   inline void Swap(IntraDecideResponse* other) {
     if (other == this) return;
@@ -964,7 +970,7 @@ class IntraAcceptResponse final : public ::google::protobuf::Message
     return reinterpret_cast<const IntraAcceptResponse*>(
         &_IntraAcceptResponse_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 11;
+  static constexpr int kIndexInFileMessages = 13;
   friend void swap(IntraAcceptResponse& a, IntraAcceptResponse& b) { a.Swap(&b); }
   inline void Swap(IntraAcceptResponse* other) {
     if (other == this) return;
@@ -1301,7 +1307,7 @@ class ConnectResponse final : public ::google::protobuf::Message
     return reinterpret_cast<const ConnectResponse*>(
         &_ConnectResponse_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 2;
+  static constexpr int kIndexInFileMessages = 4;
   friend void swap(ConnectResponse& a, ConnectResponse& b) { a.Swap(&b); }
   inline void Swap(ConnectResponse* other) {
     if (other == this) return;
@@ -1489,7 +1495,7 @@ class ConnectRequest final : public ::google::protobuf::Message
     return reinterpret_cast<const ConnectRequest*>(
         &_ConnectRequest_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 1;
+  static constexpr int kIndexInFileMessages = 3;
   friend void swap(ConnectRequest& a, ConnectRequest& b) { a.Swap(&b); }
   inline void Swap(ConnectRequest* other) {
     if (other == this) return;
@@ -1677,7 +1683,7 @@ class BallotG final : public ::google::protobuf::Message
     return reinterpret_cast<const BallotG*>(
         &_BallotG_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 7;
+  static constexpr int kIndexInFileMessages = 9;
   friend void swap(BallotG& a, BallotG& b) { a.Swap(&b); }
   inline void Swap(BallotG* other) {
     if (other == this) return;
@@ -1889,7 +1895,7 @@ class IntraPrepareRequest final : public ::google::protobuf::Message
     return reinterpret_cast<const IntraPrepareRequest*>(
         &_IntraPrepareRequest_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 8;
+  static constexpr int kIndexInFileMessages = 10;
   friend void swap(IntraPrepareRequest& a, IntraPrepareRequest& b) { a.Swap(&b); }
   inline void Swap(IntraPrepareRequest* other) {
     if (other == this) return;
@@ -2100,7 +2106,7 @@ class IntraDecideRequest final : public ::google::protobuf::Message
     return reinterpret_cast<const IntraDecideRequest*>(
         &_IntraDecideRequest_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 12;
+  static constexpr int kIndexInFileMessages = 14;
   friend void swap(IntraDecideRequest& a, IntraDecideRequest& b) { a.Swap(&b); }
   inline void Swap(IntraDecideRequest* other) {
     if (other == this) return;
@@ -2312,7 +2318,7 @@ class IntraAcceptRequest final : public ::google::protobuf::Message
     return reinterpret_cast<const IntraAcceptRequest*>(
         &_IntraAcceptRequest_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 10;
+  static constexpr int kIndexInFileMessages = 12;
   friend void swap(IntraAcceptRequest& a, IntraAcceptRequest& b) { a.Swap(&b); }
   inline void Swap(IntraAcceptRequest* other) {
     if (other == this) return;
@@ -2487,6 +2493,200 @@ class IntraAcceptRequest final : public ::google::protobuf::Message
 };
 // -------------------------------------------------------------------
 
+class CatchupRequest final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:twopc.CatchupRequest) */ {
+ public:
+  inline CatchupRequest() : CatchupRequest(nullptr) {}
+  ~CatchupRequest() PROTOBUF_FINAL;
+  template <typename = void>
+  explicit PROTOBUF_CONSTEXPR CatchupRequest(
+      ::google::protobuf::internal::ConstantInitialized);
+
+  inline CatchupRequest(const CatchupRequest& from) : CatchupRequest(nullptr, from) {}
+  inline CatchupRequest(CatchupRequest&& from) noexcept
+      : CatchupRequest(nullptr, std::move(from)) {}
+  inline CatchupRequest& operator=(const CatchupRequest& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline CatchupRequest& operator=(CatchupRequest&& from) noexcept {
+    if (this == &from) return *this;
+    if (GetArena() == from.GetArena()
+#ifdef PROTOBUF_FORCE_COPY_IN_MOVE
+        && GetArena() != nullptr
+#endif  // !PROTOBUF_FORCE_COPY_IN_MOVE
+    ) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  inline ::google::protobuf::UnknownFieldSet* mutable_unknown_fields()
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  static const ::google::protobuf::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::google::protobuf::Descriptor* GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::google::protobuf::Reflection* GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  static const CatchupRequest& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const CatchupRequest* internal_default_instance() {
+    return reinterpret_cast<const CatchupRequest*>(
+        &_CatchupRequest_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages = 1;
+  friend void swap(CatchupRequest& a, CatchupRequest& b) { a.Swap(&b); }
+  inline void Swap(CatchupRequest* other) {
+    if (other == this) return;
+#ifdef PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetArena() != nullptr && GetArena() == other->GetArena()) {
+#else   // PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetArena() == other->GetArena()) {
+#endif  // !PROTOBUF_FORCE_COPY_IN_SWAP
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(CatchupRequest* other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  CatchupRequest* New(::google::protobuf::Arena* arena = nullptr) const PROTOBUF_FINAL {
+    return ::google::protobuf::Message::DefaultConstruct<CatchupRequest>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const CatchupRequest& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const CatchupRequest& from) { CatchupRequest::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(
+      ::google::protobuf::MessageLite& to_msg,
+      const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  static ::uint8_t* _InternalSerialize(
+      const MessageLite& msg, ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream);
+
+  public:
+  ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  ::size_t ByteSizeLong() const final;
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  int GetCachedSize() const { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* arena);
+  void SharedDtor();
+  void InternalSwap(CatchupRequest* other);
+ private:
+  friend class ::google::protobuf::internal::AnyMetadata;
+  static ::absl::string_view FullMessageName() { return "twopc.CatchupRequest"; }
+
+ protected:
+  explicit CatchupRequest(::google::protobuf::Arena* arena);
+  CatchupRequest(::google::protobuf::Arena* arena, const CatchupRequest& from);
+  CatchupRequest(::google::protobuf::Arena* arena, CatchupRequest&& from) noexcept
+      : CatchupRequest(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::Message::ClassData* GetClassData() const PROTOBUF_FINAL;
+  static const ::google::protobuf::Message::ClassDataFull _class_data_;
+
+ public:
+  ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kLastCommitedBallotNumFieldNumber = 1,
+  };
+  // .twopc.BallotG lastCommitedBallotNum = 1;
+  bool has_lastcommitedballotnum() const;
+  void clear_lastcommitedballotnum() ;
+  const ::twopc::BallotG& lastcommitedballotnum() const;
+  PROTOBUF_NODISCARD ::twopc::BallotG* release_lastcommitedballotnum();
+  ::twopc::BallotG* mutable_lastcommitedballotnum();
+  void set_allocated_lastcommitedballotnum(::twopc::BallotG* value);
+  void unsafe_arena_set_allocated_lastcommitedballotnum(::twopc::BallotG* value);
+  ::twopc::BallotG* unsafe_arena_release_lastcommitedballotnum();
+
+  private:
+  const ::twopc::BallotG& _internal_lastcommitedballotnum() const;
+  ::twopc::BallotG* _internal_mutable_lastcommitedballotnum();
+
+  public:
+  // @@protoc_insertion_point(class_scope:twopc.CatchupRequest)
+ private:
+  class _Internal;
+  friend class ::google::protobuf::internal::TcParser;
+  static const ::google::protobuf::internal::TcParseTable<
+      0, 1, 1,
+      0, 2>
+      _table_;
+
+  static constexpr const void* _raw_default_instance_ =
+      &_CatchupRequest_default_instance_;
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(
+        ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena);
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena, const Impl_& from,
+                          const CatchupRequest& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    mutable ::google::protobuf::internal::CachedSize _cached_size_;
+    ::twopc::BallotG* lastcommitedballotnum_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_2pc_2eproto;
+};
+// -------------------------------------------------------------------
+
 class Block final : public ::google::protobuf::Message
 /* @@protoc_insertion_point(class_definition:twopc.Block) */ {
  public:
@@ -2542,7 +2742,7 @@ class Block final : public ::google::protobuf::Message
     return reinterpret_cast<const Block*>(
         &_Block_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 5;
+  static constexpr int kIndexInFileMessages = 7;
   friend void swap(Block& a, Block& b) { a.Swap(&b); }
   inline void Swap(Block* other) {
     if (other == this) return;
@@ -2737,7 +2937,7 @@ class IntraPrepareResponse final : public ::google::protobuf::Message
     return reinterpret_cast<const IntraPrepareResponse*>(
         &_IntraPrepareResponse_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 9;
+  static constexpr int kIndexInFileMessages = 11;
   friend void swap(IntraPrepareResponse& a, IntraPrepareResponse& b) { a.Swap(&b); }
   inline void Swap(IntraPrepareResponse* other) {
     if (other == this) return;
@@ -2972,6 +3172,200 @@ class IntraPrepareResponse final : public ::google::protobuf::Message
   union { Impl_ _impl_; };
   friend struct ::TableStruct_2pc_2eproto;
 };
+// -------------------------------------------------------------------
+
+class CatchupResponse final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:twopc.CatchupResponse) */ {
+ public:
+  inline CatchupResponse() : CatchupResponse(nullptr) {}
+  ~CatchupResponse() PROTOBUF_FINAL;
+  template <typename = void>
+  explicit PROTOBUF_CONSTEXPR CatchupResponse(
+      ::google::protobuf::internal::ConstantInitialized);
+
+  inline CatchupResponse(const CatchupResponse& from) : CatchupResponse(nullptr, from) {}
+  inline CatchupResponse(CatchupResponse&& from) noexcept
+      : CatchupResponse(nullptr, std::move(from)) {}
+  inline CatchupResponse& operator=(const CatchupResponse& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline CatchupResponse& operator=(CatchupResponse&& from) noexcept {
+    if (this == &from) return *this;
+    if (GetArena() == from.GetArena()
+#ifdef PROTOBUF_FORCE_COPY_IN_MOVE
+        && GetArena() != nullptr
+#endif  // !PROTOBUF_FORCE_COPY_IN_MOVE
+    ) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  inline ::google::protobuf::UnknownFieldSet* mutable_unknown_fields()
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  static const ::google::protobuf::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::google::protobuf::Descriptor* GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::google::protobuf::Reflection* GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  static const CatchupResponse& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const CatchupResponse* internal_default_instance() {
+    return reinterpret_cast<const CatchupResponse*>(
+        &_CatchupResponse_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages = 2;
+  friend void swap(CatchupResponse& a, CatchupResponse& b) { a.Swap(&b); }
+  inline void Swap(CatchupResponse* other) {
+    if (other == this) return;
+#ifdef PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetArena() != nullptr && GetArena() == other->GetArena()) {
+#else   // PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetArena() == other->GetArena()) {
+#endif  // !PROTOBUF_FORCE_COPY_IN_SWAP
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(CatchupResponse* other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  CatchupResponse* New(::google::protobuf::Arena* arena = nullptr) const PROTOBUF_FINAL {
+    return ::google::protobuf::Message::DefaultConstruct<CatchupResponse>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const CatchupResponse& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const CatchupResponse& from) { CatchupResponse::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(
+      ::google::protobuf::MessageLite& to_msg,
+      const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  static ::uint8_t* _InternalSerialize(
+      const MessageLite& msg, ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream);
+
+  public:
+  ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  ::size_t ByteSizeLong() const final;
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  int GetCachedSize() const { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* arena);
+  void SharedDtor();
+  void InternalSwap(CatchupResponse* other);
+ private:
+  friend class ::google::protobuf::internal::AnyMetadata;
+  static ::absl::string_view FullMessageName() { return "twopc.CatchupResponse"; }
+
+ protected:
+  explicit CatchupResponse(::google::protobuf::Arena* arena);
+  CatchupResponse(::google::protobuf::Arena* arena, const CatchupResponse& from);
+  CatchupResponse(::google::protobuf::Arena* arena, CatchupResponse&& from) noexcept
+      : CatchupResponse(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::Message::ClassData* GetClassData() const PROTOBUF_FINAL;
+  static const ::google::protobuf::Message::ClassDataFull _class_data_;
+
+ public:
+  ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kCatchupBlocksFieldNumber = 1,
+  };
+  // .twopc.Block catchupBlocks = 1;
+  bool has_catchupblocks() const;
+  void clear_catchupblocks() ;
+  const ::twopc::Block& catchupblocks() const;
+  PROTOBUF_NODISCARD ::twopc::Block* release_catchupblocks();
+  ::twopc::Block* mutable_catchupblocks();
+  void set_allocated_catchupblocks(::twopc::Block* value);
+  void unsafe_arena_set_allocated_catchupblocks(::twopc::Block* value);
+  ::twopc::Block* unsafe_arena_release_catchupblocks();
+
+  private:
+  const ::twopc::Block& _internal_catchupblocks() const;
+  ::twopc::Block* _internal_mutable_catchupblocks();
+
+  public:
+  // @@protoc_insertion_point(class_scope:twopc.CatchupResponse)
+ private:
+  class _Internal;
+  friend class ::google::protobuf::internal::TcParser;
+  static const ::google::protobuf::internal::TcParseTable<
+      0, 1, 1,
+      0, 2>
+      _table_;
+
+  static constexpr const void* _raw_default_instance_ =
+      &_CatchupResponse_default_instance_;
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(
+        ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena);
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena, const Impl_& from,
+                          const CatchupResponse& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    mutable ::google::protobuf::internal::CachedSize _cached_size_;
+    ::twopc::Block* catchupblocks_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_2pc_2eproto;
+};
 
 // ===================================================================
 
@@ -2988,6 +3382,206 @@ class IntraPrepareResponse final : public ::google::protobuf::Message
 // -------------------------------------------------------------------
 
 // Empty
+
+// -------------------------------------------------------------------
+
+// CatchupRequest
+
+// .twopc.BallotG lastCommitedBallotNum = 1;
+inline bool CatchupRequest::has_lastcommitedballotnum() const {
+  bool value = (_impl_._has_bits_[0] & 0x00000001u) != 0;
+  PROTOBUF_ASSUME(!value || _impl_.lastcommitedballotnum_ != nullptr);
+  return value;
+}
+inline void CatchupRequest::clear_lastcommitedballotnum() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.lastcommitedballotnum_ != nullptr) _impl_.lastcommitedballotnum_->Clear();
+  _impl_._has_bits_[0] &= ~0x00000001u;
+}
+inline const ::twopc::BallotG& CatchupRequest::_internal_lastcommitedballotnum() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  const ::twopc::BallotG* p = _impl_.lastcommitedballotnum_;
+  return p != nullptr ? *p : reinterpret_cast<const ::twopc::BallotG&>(::twopc::_BallotG_default_instance_);
+}
+inline const ::twopc::BallotG& CatchupRequest::lastcommitedballotnum() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:twopc.CatchupRequest.lastCommitedBallotNum)
+  return _internal_lastcommitedballotnum();
+}
+inline void CatchupRequest::unsafe_arena_set_allocated_lastcommitedballotnum(::twopc::BallotG* value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (GetArena() == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.lastcommitedballotnum_);
+  }
+  _impl_.lastcommitedballotnum_ = reinterpret_cast<::twopc::BallotG*>(value);
+  if (value != nullptr) {
+    _impl_._has_bits_[0] |= 0x00000001u;
+  } else {
+    _impl_._has_bits_[0] &= ~0x00000001u;
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:twopc.CatchupRequest.lastCommitedBallotNum)
+}
+inline ::twopc::BallotG* CatchupRequest::release_lastcommitedballotnum() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+
+  _impl_._has_bits_[0] &= ~0x00000001u;
+  ::twopc::BallotG* released = _impl_.lastcommitedballotnum_;
+  _impl_.lastcommitedballotnum_ = nullptr;
+#ifdef PROTOBUF_FORCE_COPY_IN_RELEASE
+  auto* old = reinterpret_cast<::google::protobuf::MessageLite*>(released);
+  released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+  if (GetArena() == nullptr) {
+    delete old;
+  }
+#else   // PROTOBUF_FORCE_COPY_IN_RELEASE
+  if (GetArena() != nullptr) {
+    released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+  }
+#endif  // !PROTOBUF_FORCE_COPY_IN_RELEASE
+  return released;
+}
+inline ::twopc::BallotG* CatchupRequest::unsafe_arena_release_lastcommitedballotnum() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:twopc.CatchupRequest.lastCommitedBallotNum)
+
+  _impl_._has_bits_[0] &= ~0x00000001u;
+  ::twopc::BallotG* temp = _impl_.lastcommitedballotnum_;
+  _impl_.lastcommitedballotnum_ = nullptr;
+  return temp;
+}
+inline ::twopc::BallotG* CatchupRequest::_internal_mutable_lastcommitedballotnum() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.lastcommitedballotnum_ == nullptr) {
+    auto* p = ::google::protobuf::Message::DefaultConstruct<::twopc::BallotG>(GetArena());
+    _impl_.lastcommitedballotnum_ = reinterpret_cast<::twopc::BallotG*>(p);
+  }
+  return _impl_.lastcommitedballotnum_;
+}
+inline ::twopc::BallotG* CatchupRequest::mutable_lastcommitedballotnum() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  _impl_._has_bits_[0] |= 0x00000001u;
+  ::twopc::BallotG* _msg = _internal_mutable_lastcommitedballotnum();
+  // @@protoc_insertion_point(field_mutable:twopc.CatchupRequest.lastCommitedBallotNum)
+  return _msg;
+}
+inline void CatchupRequest::set_allocated_lastcommitedballotnum(::twopc::BallotG* value) {
+  ::google::protobuf::Arena* message_arena = GetArena();
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (message_arena == nullptr) {
+    delete (_impl_.lastcommitedballotnum_);
+  }
+
+  if (value != nullptr) {
+    ::google::protobuf::Arena* submessage_arena = (value)->GetArena();
+    if (message_arena != submessage_arena) {
+      value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
+    }
+    _impl_._has_bits_[0] |= 0x00000001u;
+  } else {
+    _impl_._has_bits_[0] &= ~0x00000001u;
+  }
+
+  _impl_.lastcommitedballotnum_ = reinterpret_cast<::twopc::BallotG*>(value);
+  // @@protoc_insertion_point(field_set_allocated:twopc.CatchupRequest.lastCommitedBallotNum)
+}
+
+// -------------------------------------------------------------------
+
+// CatchupResponse
+
+// .twopc.Block catchupBlocks = 1;
+inline bool CatchupResponse::has_catchupblocks() const {
+  bool value = (_impl_._has_bits_[0] & 0x00000001u) != 0;
+  PROTOBUF_ASSUME(!value || _impl_.catchupblocks_ != nullptr);
+  return value;
+}
+inline void CatchupResponse::clear_catchupblocks() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.catchupblocks_ != nullptr) _impl_.catchupblocks_->Clear();
+  _impl_._has_bits_[0] &= ~0x00000001u;
+}
+inline const ::twopc::Block& CatchupResponse::_internal_catchupblocks() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  const ::twopc::Block* p = _impl_.catchupblocks_;
+  return p != nullptr ? *p : reinterpret_cast<const ::twopc::Block&>(::twopc::_Block_default_instance_);
+}
+inline const ::twopc::Block& CatchupResponse::catchupblocks() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:twopc.CatchupResponse.catchupBlocks)
+  return _internal_catchupblocks();
+}
+inline void CatchupResponse::unsafe_arena_set_allocated_catchupblocks(::twopc::Block* value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (GetArena() == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.catchupblocks_);
+  }
+  _impl_.catchupblocks_ = reinterpret_cast<::twopc::Block*>(value);
+  if (value != nullptr) {
+    _impl_._has_bits_[0] |= 0x00000001u;
+  } else {
+    _impl_._has_bits_[0] &= ~0x00000001u;
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:twopc.CatchupResponse.catchupBlocks)
+}
+inline ::twopc::Block* CatchupResponse::release_catchupblocks() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+
+  _impl_._has_bits_[0] &= ~0x00000001u;
+  ::twopc::Block* released = _impl_.catchupblocks_;
+  _impl_.catchupblocks_ = nullptr;
+#ifdef PROTOBUF_FORCE_COPY_IN_RELEASE
+  auto* old = reinterpret_cast<::google::protobuf::MessageLite*>(released);
+  released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+  if (GetArena() == nullptr) {
+    delete old;
+  }
+#else   // PROTOBUF_FORCE_COPY_IN_RELEASE
+  if (GetArena() != nullptr) {
+    released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+  }
+#endif  // !PROTOBUF_FORCE_COPY_IN_RELEASE
+  return released;
+}
+inline ::twopc::Block* CatchupResponse::unsafe_arena_release_catchupblocks() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:twopc.CatchupResponse.catchupBlocks)
+
+  _impl_._has_bits_[0] &= ~0x00000001u;
+  ::twopc::Block* temp = _impl_.catchupblocks_;
+  _impl_.catchupblocks_ = nullptr;
+  return temp;
+}
+inline ::twopc::Block* CatchupResponse::_internal_mutable_catchupblocks() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.catchupblocks_ == nullptr) {
+    auto* p = ::google::protobuf::Message::DefaultConstruct<::twopc::Block>(GetArena());
+    _impl_.catchupblocks_ = reinterpret_cast<::twopc::Block*>(p);
+  }
+  return _impl_.catchupblocks_;
+}
+inline ::twopc::Block* CatchupResponse::mutable_catchupblocks() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  _impl_._has_bits_[0] |= 0x00000001u;
+  ::twopc::Block* _msg = _internal_mutable_catchupblocks();
+  // @@protoc_insertion_point(field_mutable:twopc.CatchupResponse.catchupBlocks)
+  return _msg;
+}
+inline void CatchupResponse::set_allocated_catchupblocks(::twopc::Block* value) {
+  ::google::protobuf::Arena* message_arena = GetArena();
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (message_arena == nullptr) {
+    delete (_impl_.catchupblocks_);
+  }
+
+  if (value != nullptr) {
+    ::google::protobuf::Arena* submessage_arena = (value)->GetArena();
+    if (message_arena != submessage_arena) {
+      value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
+    }
+    _impl_._has_bits_[0] |= 0x00000001u;
+  } else {
+    _impl_._has_bits_[0] &= ~0x00000001u;
+  }
+
+  _impl_.catchupblocks_ = reinterpret_cast<::twopc::Block*>(value);
+  // @@protoc_insertion_point(field_set_allocated:twopc.CatchupResponse.catchupBlocks)
+}
 
 // -------------------------------------------------------------------
 
