@@ -23,6 +23,39 @@ void Server::initLockManager() {
     }
 }
 
+bool Server::acquireLocks(const std::vector<int>& account_ids) {
+    std::lock_guard<std::mutex> guard(lock_mutex_);
+    
+    // First check if any account is locked by another transaction
+    for (int account_id : account_ids) {
+        if (lock_manager_[account_id] != 0 && lock_manager_[account_id] != ballotNum.sequence_number) {
+            std::cout << "Account " << account_id << " is locked by ballot number " 
+                      << lock_manager_[account_id] << std::endl;
+            return false;
+        }
+    }
+
+    // If we get here, we can acquire all locks
+    for (int account_id : account_ids) {
+        lock_manager_[account_id] = ballotNum.sequence_number;
+        std::cout << "Acquired lock for account " << account_id 
+                  << " with ballot number " << ballotNum.sequence_number << std::endl;
+    }
+    return true;
+}
+
+void Server::releaseLocks(const std::vector<int>& account_ids) {
+    std::lock_guard<std::mutex> guard(lock_mutex_);
+    
+    for (int account_id : account_ids) {
+        if (lock_manager_[account_id] == ballotNum.sequence_number) {
+            lock_manager_[account_id] = 0;
+            std::cout << "Released lock for account " << account_id 
+                      << " held by ballot number " << ballotNum.sequence_number << std::endl;
+        }
+    }
+}
+
 void Server::logToWAL(int account_id, int original_balance, int amount, bool is_sender) {
     WALEntry entry;
     entry.account_id = account_id;
@@ -69,25 +102,10 @@ grpc::Status Server::ProcessTxnIntra(grpc::ServerContext* context, const twopc::
         account = std::stoi(request->receiver());
     }
 
-    if (promise_count >= quorom_size/2 )
+    if (promise_count >= (quorom_size + 1)/2 )
     {   
         std::cout << "received majority ready to send accept.\n";
         // send accept msgs to all other servers
-        if (!is_cross_shard) {
-            if (lock_manager_[std::stoi(request->sender())] != 0 && lock_manager_[std::stoi(request->receiver())] != 0)
-            {
-                std::cout << "sender and receiver are locked. ABORT!!!\n";
-                // may be retry queue mechanism to be implemented here
-
-                return grpc::Status::OK;
-            }
-        }
-        else{
-            if(lock_manager_[account] != 0 && lock_manager_[account] != ballotNum.sequence_number){
-                std::cout << "Cross shard, abort bcoz of locked account. the lock is holded by \n" << lock_manager_[account] << std::endl;
-                return grpc::Status(grpc::StatusCode::UNKNOWN, "locked"); 
-            }
-        }
         
 
         auto client = db_->pool_->acquire();
@@ -102,18 +120,25 @@ grpc::Status Server::ProcessTxnIntra(grpc::ServerContext* context, const twopc::
         {
             if (sender_doc->view()["balance"].get_int32() < request->amount()) {
                 std::cout << "Insufficient balance. ABORT!!!\n";
+                ballotNum.sequence_number--;
                 return grpc::Status::OK;
             }
         }
+        std::vector<int> accounts_to_lock;
 
-        // acquire locks
-        if (!is_cross_shard){
-            lock_manager_[std::stoi(request->sender())] = ballotNum.sequence_number;
-            lock_manager_[std::stoi(request->receiver())] = ballotNum.sequence_number;
+        if (!is_cross_shard) {
+            accounts_to_lock = {std::stoi(request->sender()), std::stoi(request->receiver())};
         }
         else{
-            lock_manager_[account] = ballotNum.sequence_number;
+            accounts_to_lock = {have_sender ? std::stoi(request->sender()) : std::stoi(request->receiver())};
         }
+
+        // acquire locks
+        if (!acquireLocks(accounts_to_lock)) {
+            std::cout << "Failed to acquire locks. ABORT!" << std::endl;
+            return grpc::Status::OK;
+        }
+
         
 
 
@@ -124,7 +149,14 @@ grpc::Status Server::ProcessTxnIntra(grpc::ServerContext* context, const twopc::
         if (accepted_server_count_ >= quorom_size/2) {
             paxos_.PropogateDecide(ballotNum, txn);
         }
+        else {
+            releaseLocks(accounts_to_lock);
+        }
         accepted_server_count_ = 0;
+    }
+    else {
+        std::cout << "ABORT!! No Majority\n";
+        ballotNum.sequence_number--;
     }
 
     return grpc::Status::OK;
@@ -159,8 +191,6 @@ grpc::Status Server::IntraPrepare(grpc::ServerContext* context, const twopc::Int
     else if (lastCommitedBallotNum.sequence_number < proposer_last_commited_seq_number) {
         paxos_.Synchronise(lastCommitedBallotNum, ballotNum,  db_, request->ballotnum().serverid());
     }
-    // update my ballot
-    ballotNum.sequence_number = std::stoi(request->ballotnum().sequencenumber());
 
     // set current ballotnum
     twopc::BallotG* n = response->mutable_ballotnum();
@@ -173,7 +203,6 @@ grpc::Status Server::IntraPrepare(grpc::ServerContext* context, const twopc::Int
     n->set_serverid(lastCommitedBallotNum.server_id);
 
     response->set_server_id(server_id_);
-    std::cout<<"ballot updated to < " << std::to_string(ballotNum.sequence_number) << ", " << ballotNum.server_id << ">" << std::endl;
     return grpc::Status::OK;
 
 }
@@ -206,7 +235,9 @@ grpc::Status Server::IntraAccept(grpc::ServerContext* context, const twopc::Intr
             return grpc::Status(grpc::StatusCode::UNAVAILABLE, "Accept ABORT!!!");
         }
     }
-
+    // update my ballot
+    ballotNum.sequence_number = std::stoi(request->ballotnum().sequencenumber());
+    std::cout<<"ballot updated to < " << std::to_string(ballotNum.sequence_number) << ", " << ballotNum.server_id << ">" << std::endl;
     
     // acquire locks
     if (account_id != 0){
@@ -236,6 +267,7 @@ grpc::Status Server::IntraDecide(grpc::ServerContext* context,
     }
 
     try {
+        std::vector<int> accounts_to_unlock;
         auto client = db_->pool_->acquire();
         auto collection = (*client)[db_->db_name_][db_->getCollectionName()];
 
@@ -275,17 +307,15 @@ grpc::Status Server::IntraDecide(grpc::ServerContext* context,
             }
             
             // Release our lock
-            lock_manager_[std::stoi(account_id)] = 0;
+            //lock_manager_[std::stoi(account_id)] = 0;
             
         } else {
             // Intra-shard case - both accounts present
             db_->updateBalances(parts[0], parts[1], std::stoi(parts[2]));
             
             // Release both locks
-            
-            lock_manager_[std::stoi(parts[0])] = 0;
-            lock_manager_[std::stoi(parts[1])] = 0;
-            std::cout << "released locks for " << parts[0] << " " << parts[1] << std::endl;
+            accounts_to_unlock = {std::stoi(parts[0]), std::stoi(parts[1])};
+            releaseLocks(accounts_to_unlock);
         }
 
         // Add to transaction blocks and update ballot number

@@ -51,5 +51,7 @@ public:
     std::mutex lock_mutex_;
     // Helper methods
     void logToWAL(int account_id, int original_balance, int amount, bool is_sender);
+    bool acquireLocks(const std::vector<int>& account_ids);
+    void releaseLocks(const std::vector<int>& account_ids);
 };
 void RunServer(const std::string& server_address, std::shared_ptr<Database> db);

@@ -30,7 +30,6 @@ bool ServerClient::Prepare(twopc::IntraPrepareRequest& request, int* quorom_size
             catchup_instance.UpdateLargestCatchup(response);
         }
         else {
-            (*quorom_size)++;
             (*promise_count)++;
             if (!response.has_acceptnum()) {
                 std::cout << "Received Promise from server " << response.server_id() << "\n";
@@ -92,6 +91,7 @@ bool Paxos::InitiatePaxos(std::string& server_id_, Ballot& ballotNum, Ballot& la
     for (auto& pair : SERVER_PORT_MAPPING) 
     {
         if (std::find(cluster_servers_.begin(), cluster_servers_.end(), pair.first) != cluster_servers_.end()) {
+            (*quorom_size)++;
             futures.push_back(std::async(std::launch::async, [pair, &request, quorom_size, promise_count, &mutex, &catchup]() {
                 ServerClient client(grpc::CreateChannel(pair.second, grpc::InsecureChannelCredentials()));
                 bool temp_catchup = client.Prepare(request, quorom_size, promise_count);
