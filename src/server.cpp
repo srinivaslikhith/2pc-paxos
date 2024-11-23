@@ -23,6 +23,18 @@ void Server::initLockManager() {
     }
 }
 
+void Server::logToWAL(int account_id, int original_balance, int amount, bool is_sender) {
+    WALEntry entry;
+    entry.account_id = account_id;
+    entry.original_balance = original_balance;
+    entry.amount = amount;
+    entry.is_sender = is_sender;
+    entry.is_prepared = true;
+    entry.sequence_number = ballotNum.sequence_number;
+
+    write_ahead_log_.push_back(entry);
+}
+
 Server::Server(std::shared_ptr<Database> db, const std::string& server_id, const std::string& cluster_id) 
     : db_(db), server_id_(server_id), cluster_id_(cluster_id), ballotNum(server_id), acceptNum(), lastCommitedBallotNum(server_id), paxos_(server_id_), accepted_server_count_(0) {
         initLockManager();
@@ -31,6 +43,8 @@ Server::Server(std::shared_ptr<Database> db, const std::string& server_id, const
 grpc::Status Server::ProcessTxnIntra(grpc::ServerContext* context, const twopc::IntraTxnRequest* request, twopc::IntraTxnResponse* response) {
     // send prepare by incrementing ballotnumber to everyone in cluster.
     std::lock_guard<std::mutex> lock(txn_mutex_);
+    bool is_cross_shard = request->is_cross_shard();
+    bool have_sender = request->have_sender();
     int promise_count = 0;
     int quorom_size = 0;
     std::string txn = request->sender() +  "," + request->receiver() + "," + std::to_string(request->amount());
@@ -47,17 +61,35 @@ grpc::Status Server::ProcessTxnIntra(grpc::ServerContext* context, const twopc::
     std::cout << "promise received from " << promise_count << std::endl; 
 
 
+    int account = 0;
+    if (have_sender){
+        account = std::stoi(request->sender());
+    }
+    else {
+        account = std::stoi(request->receiver());
+    }
 
     if (promise_count >= quorom_size/2 )
-    {  
+    {   
+        std::cout << "received majority ready to send accept.\n";
         // send accept msgs to all other servers
-        if (lock_manager_[std::stoi(request->sender())] != 0 && lock_manager_[std::stoi(request->receiver())] != 0)
-        {
-            std::cout << "sender and receiver are locked. ABORT!!!\n";
-            // may be retry queue mechanism to be implemented here
+        if (!is_cross_shard) {
+            if (lock_manager_[std::stoi(request->sender())] != 0 && lock_manager_[std::stoi(request->receiver())] != 0)
+            {
+                std::cout << "sender and receiver are locked. ABORT!!!\n";
+                // may be retry queue mechanism to be implemented here
 
-            return grpc::Status::OK;
+                return grpc::Status::OK;
+            }
         }
+        else{
+            if(lock_manager_[account] != 0 && lock_manager_[account] != ballotNum.sequence_number){
+                std::cout << "Cross shard, abort bcoz of locked account. the lock is holded by \n" << lock_manager_[account] << std::endl;
+                return grpc::Status(grpc::StatusCode::UNKNOWN, "locked"); 
+            }
+        }
+        
+
         auto client = db_->pool_->acquire();
         auto collection = (*client)[db_->db_name_][db_->getCollectionName()];
         auto sender_doc = collection.find_one(
@@ -65,17 +97,27 @@ grpc::Status Server::ProcessTxnIntra(grpc::ServerContext* context, const twopc::
             << bsoncxx::builder::stream::finalize
         );
 
-        if (sender_doc->view()["balance"].get_int32() < request->amount()) {
-            std::cout << "Insufficient balance. ABORT!!!\n";
-            return grpc::Status::OK;
+        //check balance
+        if (!is_cross_shard || (is_cross_shard && have_sender))
+        {
+            if (sender_doc->view()["balance"].get_int32() < request->amount()) {
+                std::cout << "Insufficient balance. ABORT!!!\n";
+                return grpc::Status::OK;
+            }
         }
 
         // acquire locks
-        lock_manager_[std::stoi(request->sender())] = ballotNum.sequence_number;
-        lock_manager_[std::stoi(request->receiver())] = ballotNum.sequence_number;
+        if (!is_cross_shard){
+            lock_manager_[std::stoi(request->sender())] = ballotNum.sequence_number;
+            lock_manager_[std::stoi(request->receiver())] = ballotNum.sequence_number;
+        }
+        else{
+            lock_manager_[account] = ballotNum.sequence_number;
+        }
+        
 
 
-        paxos_.PropogateAccept(ballotNum, &accepted_server_count_, request->sender(), request->receiver());
+        paxos_.PropogateAccept(ballotNum, &accepted_server_count_, request->sender(), request->receiver(), is_cross_shard, have_sender);
 
         //check accepted count and move to decide phase
         std::cout<<"accepted count is "<<accepted_server_count_<<std::endl;
@@ -141,16 +183,40 @@ grpc::Status Server::IntraAccept(grpc::ServerContext* context, const twopc::Intr
     if (!is_alive_){
         return grpc::Status(grpc::StatusCode::UNAVAILABLE, "Server is disconnected.");
     }
-    auto is_locked = [this](int lock) { return lock != 0 && lock != ballotNum.sequence_number; };
+    int account_id = 0;
+    if (!request->sender().empty() && !request->receiver().empty()){
+        auto is_locked = [this](int lock) { return lock != 0 && lock != ballotNum.sequence_number; };
 
-    if (is_locked(lock_manager_[std::stoi(request->sender())]) && 
-        is_locked(lock_manager_[std::stoi(request->receiver())])) {
-        std::cout << "sender and receiver are locked. Accept ABORT!!!\n";
-        return grpc::Status(grpc::StatusCode::UNAVAILABLE, "Accept ABORT!!!");
+        if (is_locked(lock_manager_[std::stoi(request->sender())]) && 
+            is_locked(lock_manager_[std::stoi(request->receiver())])) {
+            std::cout << "sender and receiver are locked. Accept ABORT!!!\n";
+            return grpc::Status(grpc::StatusCode::UNAVAILABLE, "Accept ABORT!!!");
+        }
     }
+    else {
+        if (!request->sender().empty()) {
+            account_id = std::stoi(request->sender());
+        }
+        else{
+            account_id = std::stoi(request->receiver());
+        }
+        auto is_locked = [this](int lock) { return lock != 0 && lock != ballotNum.sequence_number; };
+        if(is_locked(lock_manager_[account_id])) {
+            std::cout << "sender cross shard locked. Accept ABORT!!!\n";
+            return grpc::Status(grpc::StatusCode::UNAVAILABLE, "Accept ABORT!!!");
+        }
+    }
+
+    
     // acquire locks
-    lock_manager_[std::stoi(request->sender())] = true;
-    lock_manager_[std::stoi(request->receiver())] = true;
+    if (account_id != 0){
+        lock_manager_[account_id] = ballotNum.sequence_number;
+    }
+    else {
+        lock_manager_[std::stoi(request->sender())] = ballotNum.sequence_number;
+        lock_manager_[std::stoi(request->receiver())] = ballotNum.sequence_number;
+    }
+    
     return grpc::Status::OK;
 }
 
@@ -170,18 +236,68 @@ grpc::Status Server::IntraDecide(grpc::ServerContext* context,
     }
 
     try {
-        db_->updateBalances(parts[0], parts[1], std::stoi(parts[2]));
+        auto client = db_->pool_->acquire();
+        auto collection = (*client)[db_->db_name_][db_->getCollectionName()];
+
+        // Check if this is cross-shard (one empty part) or intra-shard
+        if (parts[0].empty() || parts[1].empty()) {
+            // Cross-shard case
+            std::string account_id;
+            bool is_sender;
+            
+            if (!parts[0].empty()) {
+                account_id = parts[0];
+                is_sender = true;
+            } else {
+                account_id = parts[1];
+                is_sender = false;
+            }
+
+            // Get original balance before update
+            auto doc = collection.find_one(
+                bsoncxx::builder::basic::make_document(
+                    bsoncxx::builder::basic::kvp("id", std::stoi(account_id))
+                )
+            );
+
+            if (doc) {
+                int original_balance = (*doc)["balance"].get_int32();
+                // Log to WAL before updating with ballot number
+                logToWAL(std::stoi(account_id), original_balance, std::stoi(parts[2]), 
+                        is_sender);
+            }
+
+            // Update the balance
+            if (is_sender) {
+                db_->updateBalances(account_id, "", std::stoi(parts[2]));
+            } else {
+                db_->updateBalances("", account_id, std::stoi(parts[2]));
+            }
+            
+            // Release our lock
+            lock_manager_[std::stoi(account_id)] = 0;
+            
+        } else {
+            // Intra-shard case - both accounts present
+            db_->updateBalances(parts[0], parts[1], std::stoi(parts[2]));
+            
+            // Release both locks
+            
+            lock_manager_[std::stoi(parts[0])] = 0;
+            lock_manager_[std::stoi(parts[1])] = 0;
+            std::cout << "released locks for " << parts[0] << " " << parts[1] << std::endl;
+        }
+
+        // Add to transaction blocks and update ballot number
         db_->transactionBlocks.push_back(Transaction(parts[0], parts[1], std::stoi(parts[2])));
-        lock_manager_[std::stoi(parts[0])] = 0;
-        lock_manager_[std::stoi(parts[1])] = 0;
         lastCommitedBallotNum.sequence_number = ballotNum.sequence_number;
         
         return grpc::Status::OK;
+
     } catch (const std::exception& e) {
         return grpc::Status(grpc::StatusCode::INTERNAL, e.what());
     }
 }
-
 grpc::Status Server::Connect(grpc::ServerContext* context, const twopc::ConnectRequest* request, twopc::ConnectResponse* response) {
     is_alive_ = request->is_alive();
     std::cout << "Received Connect request. Setting server state to: " 
@@ -212,6 +328,62 @@ grpc::Status Server::Catchup(grpc::ServerContext* context, const twopc::CatchupR
     return grpc::Status::OK;
 }
 
+grpc::Status Server::PrepareTxn(grpc::ServerContext* context,
+                               const twopc::CrossShardPrepareRequest* request,
+                               twopc::CrossShardPrepareResponse* response) {
+    if (!is_alive_) {
+        return grpc::Status(grpc::StatusCode::UNAVAILABLE, "Server is disconnected.");
+    }
+
+    int sender = std::stoi(request->sender());
+    int receiver = std::stoi(request->receiver());
+
+    // Check which account belongs to this shard
+    auto client = db_->pool_->acquire();
+    auto collection = (*client)[db_->db_name_][db_->getCollectionName()];
+    
+    bool have_sender = false;
+    int account_id;
+    
+    auto sender_doc = collection.find_one(
+        bsoncxx::builder::basic::make_document(
+            bsoncxx::builder::basic::kvp("id", sender)));
+            
+    if (sender_doc) {
+        have_sender = true;
+        account_id = sender;
+    } else {
+        account_id = receiver;
+        auto receiver_doc = collection.find_one(
+            bsoncxx::builder::basic::make_document(
+                bsoncxx::builder::basic::kvp("id", receiver)));
+        if (receiver_doc) {
+            have_sender = false;
+        }
+    }
+
+    // Use existing ProcessTxnIntra
+    grpc::ServerContext intra_ctx;
+    twopc::IntraTxnRequest intra_req;
+    twopc::IntraTxnResponse intra_resp;
+
+    intra_req.set_sender(request->sender());
+    intra_req.set_receiver(request->receiver());
+    intra_req.set_amount(request->amount());
+    intra_req.set_is_cross_shard(true);
+    intra_req.set_have_sender(have_sender);
+
+    auto status = ProcessTxnIntra(&intra_ctx, &intra_req, &intra_resp);
+    
+    if (!status.ok()) {
+        response->set_prepared(false);
+        response->set_error_message(status.error_message());
+        return grpc::Status::OK;
+    }
+
+    response->set_prepared(true);
+    return grpc::Status::OK;
+}
 void RunServer(const std::string& server_address, std::shared_ptr<Database> db, 
               const std::string& server_id, const std::string& cluster_id) {
     Server service(db, server_id, cluster_id);
@@ -252,9 +424,9 @@ void exitCleanup() {
 }
 
 int main(int argc, char** argv) {
-    if (argc != 7) {
+    if (argc != 8) {  // Updated to include the 'init_mappings' flag
         std::cerr << "Usage: " << argv[0]
-                 << " <mongodb_uri> <server_address> <server_id> <cluster_id>" << std::endl;
+                  << " <mongodb_uri> <server_address> <server_id> <cluster_id> <num_clusters> <servers_per_cluster> <init_mappings>" << std::endl;
         return 1;
     }
 
@@ -265,6 +437,7 @@ int main(int argc, char** argv) {
         std::string cluster_id = argv[4];
         int num_clusters = std::stoi(argv[5]);
         int servers_per_cluster = std::stoi(argv[6]);
+        bool init_mappings = (std::string(argv[7]) == "true");
 
         // Initialize MongoDB
         mongocxx::instance inst{};
@@ -286,10 +459,12 @@ int main(int argc, char** argv) {
         int server_num = std::stoi(server_id.substr(1));
         int cluster_num = std::stoi(cluster_id.substr(1));
         
-        auto db = std::make_shared<Database>(g_pool, g_db_name, cluster_num, server_num, num_clusters, servers_per_cluster);
-        
-        db->initializeClusterData();
-        
+        // Pass the init_mappings flag to the Database constructor
+        auto db = std::make_shared<Database>(g_pool, g_db_name, cluster_num, server_num, num_clusters, servers_per_cluster, init_mappings);
+
+            db->initializeClusterData();
+
+        // Start the gRPC server
         RunServer(server_address, db, server_id, cluster_id);
 
     } catch (const std::exception& e) {

@@ -191,15 +191,57 @@ void Client::ProcessTransaction(const std::string& from_account,
         std::cout << "Cross-shard transaction using contact servers: " 
                   << contact_server1 << " and " << contact_server2 << std::endl;
 
-        if (stubs_.find(contact_server1) == stubs_.end() || stubs_.find(contact_server2) == stubs_.end()) {
-            std::cerr << "Error: Missing stubs for contact servers" << std::endl;
-            return;
+         // Phase 1: Prepare (this will trigger Paxos in each cluster)
+        bool prepared1 = false, prepared2 = false;
+        
+        // Send prepare to both clusters with timeout
+        auto start_time = std::chrono::steady_clock::now();
+        const int TIMEOUT_SECONDS = 1;
+
+        std::future<bool> prepare1 = std::async(std::launch::async, [&]() {
+            grpc::ClientContext context;
+            twopc::CrossShardPrepareRequest request;
+            twopc::CrossShardPrepareResponse response;
+
+            request.set_sender(from_account);
+            request.set_receiver(to_account);
+            request.set_amount(amount);
+
+            auto status = stubs_[contact_server1]->PrepareTxn(&context, request, &response);
+            return status.ok() && response.prepared();
+        });
+
+        std::future<bool> prepare2 = std::async(std::launch::async, [&]() {
+            grpc::ClientContext context;
+            twopc::CrossShardPrepareRequest request;
+            twopc::CrossShardPrepareResponse response;
+
+            request.set_sender(from_account);
+            request.set_receiver(to_account);
+            request.set_amount(amount);
+
+            auto status = stubs_[contact_server2]->PrepareTxn(&context, request, &response);
+            return status.ok() && response.prepared();
+        });
+
+        // Wait for responses or timeout
+        bool timeout = false;
+        while (std::chrono::steady_clock::now() - start_time < std::chrono::seconds(TIMEOUT_SECONDS)) {
+            if (prepare1.wait_for(std::chrono::milliseconds(0)) == std::future_status::ready &&
+                prepare2.wait_for(std::chrono::milliseconds(0)) == std::future_status::ready) {
+                prepared1 = prepare1.get();
+                prepared2 = prepare2.get();
+                break;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
         }
-
-        std::shared_ptr<twopc::TwoPCService::Stub> stub1_ = stubs_[contact_server1];
-        std::shared_ptr<twopc::TwoPCService::Stub> stub2_ = stubs_[contact_server2];
-
-        // Cross-shard transaction implementation will go here
+        if (std::chrono::steady_clock::now() - start_time >= std::chrono::seconds(TIMEOUT_SECONDS)) {
+            timeout = true;
+        }
+        bool should_commit = !timeout && prepared1 && prepared2;
+        if (should_commit) {
+            std::cout << "commited in both the clusters.\n";
+        }
     }
 }
 

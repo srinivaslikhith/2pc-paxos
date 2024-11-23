@@ -10,6 +10,15 @@
 #include <string>
 #include <mutex>
 
+struct WALEntry {
+    int account_id;
+    int original_balance;
+    int amount;
+    bool is_sender;
+    bool is_prepared;
+    int sequence_number;
+};
+
 
 class Server final : public twopc::TwoPCService::Service {
 public:
@@ -18,8 +27,14 @@ public:
     grpc::Status IntraPrepare(grpc::ServerContext* context, const twopc::IntraPrepareRequest* request, twopc::IntraPrepareResponse* response) override;
     grpc::Status IntraAccept(grpc::ServerContext* context, const twopc::IntraAcceptRequest* request, twopc::IntraAcceptResponse* response) override;
     grpc::Status IntraDecide(grpc::ServerContext* context, const twopc::IntraDecideRequest* request, twopc::IntraDecideResponse* response) override;
+    
     grpc::Status Connect(grpc::ServerContext* context, const twopc::ConnectRequest* request, twopc::ConnectResponse* response) override;
     grpc::Status Catchup(grpc::ServerContext* context, const twopc::CatchupRequest* request, twopc::CatchupResponse* response) override;
+
+    grpc::Status PrepareTxn(grpc::ServerContext* context, const twopc::CrossShardPrepareRequest* request, twopc::CrossShardPrepareResponse* response) override;
+    //grpc::Status CommitTxn(grpc::ServerContext* context, const twopc::CrossShardCommitRequest* request, twopc::CrossShardCommitResponse* response) override;
+
+
     void initLockManager();
     std::string getServerId() const { return server_id_; }
     std::string getClusterId() const { return cluster_id_; }
@@ -32,5 +47,9 @@ public:
     Ballot ballotNum, acceptNum, lastCommitedBallotNum;
     std::mutex txn_mutex_;
     bool is_alive_ = true;
+    std::vector<WALEntry> write_ahead_log_;
+    std::mutex lock_mutex_;
+    // Helper methods
+    void logToWAL(int account_id, int original_balance, int amount, bool is_sender);
 };
 void RunServer(const std::string& server_address, std::shared_ptr<Database> db);

@@ -37,7 +37,7 @@ class Paxos {
         std::vector<std::string> cluster_servers_;
         std::string server_id_;
         bool InitiatePaxos(std::string& server_id_, Ballot& ballotNum, Ballot& lastCommitedBallotNum, int* quorom_size, int* promise_count, std::shared_ptr<Database>& db_);
-        void PropogateAccept(Ballot& b_num, int* acceptCount, std::string sender, std::string receiver);
+        void PropogateAccept(Ballot& b_num, int* acceptCount, std::string sender, std::string receiver, bool is_cross_shard, bool has_sender);
         void PropogateDecide(Ballot& b_num, std::string& txn);
         void Synchronise(Ballot& last_commited_ballot, Ballot& ballotNum, std::shared_ptr<Database>& db_, std::string leader);
 };

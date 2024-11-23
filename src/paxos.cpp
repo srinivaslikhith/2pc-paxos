@@ -16,7 +16,6 @@ ServerClient::ServerClient(std::shared_ptr<grpc::Channel> channel)
         : stub_(twopc::TwoPCService::NewStub(channel)) {}
 
 bool ServerClient::Prepare(twopc::IntraPrepareRequest& request, int* quorom_size, int* promise_count) {
-    std::cout << "calling prepare now\n";
     twopc::IntraPrepareResponse response;
     grpc::ClientContext context;
     grpc::Status status = stub_->IntraPrepare(&context, request, &response);
@@ -126,12 +125,23 @@ bool Paxos::InitiatePaxos(std::string& server_id_, Ballot& ballotNum, Ballot& la
 
 }
 
-void Paxos::PropogateAccept(Ballot& b_num, int* acceptCount, std::string sender, std::string receiver) {
+void Paxos::PropogateAccept(Ballot& b_num, int* acceptCount, std::string sender, std::string receiver, bool is_cross_shard, bool has_sender) {
     std::vector<std::future<void>> futures;
     std::mutex mutex;
     twopc::IntraAcceptRequest request;
-    request.set_sender(sender);
-    request.set_receiver(receiver);
+
+    if (is_cross_shard) {
+        if (has_sender) {
+            request.set_sender(sender);
+        }
+        else {
+            request.set_receiver(receiver);
+        }
+    }
+    else {
+        request.set_sender(sender);
+        request.set_receiver(receiver);
+    }
 
     twopc::BallotG* ballotNum = request.mutable_ballotnum();
     ballotNum->set_sequencenumber(std::to_string(b_num.sequence_number));

@@ -7,15 +7,17 @@ message Empty {}
 
 // Basic service definition for Two-Phase Commit
 service TwoPCService {
-    // We'll add actual RPC methods here later
-    // For now, keeping it empty to test basic setup
-    rpc Ping(Empty) returns (Empty) {}
+    // intra shard
     rpc ProcessTxnIntra(IntraTxnRequest) returns (IntraTxnResponse);
     rpc IntraPrepare (IntraPrepareRequest) returns (IntraPrepareResponse);
     rpc IntraAccept (IntraAcceptRequest) returns (IntraAcceptResponse);
     rpc IntraDecide (IntraDecideRequest) returns (IntraDecideResponse);
     rpc Connect(ConnectRequest) returns (ConnectResponse);
     rpc Catchup (CatchupRequest) returns (CatchupResponse);
+
+    //cross shard
+    rpc PrepareTxn(CrossShardPrepareRequest) returns (CrossShardPrepareResponse);
+    rpc CommitTxn(CrossShardCommitRequest) returns (CrossShardCommitResponse);
 }
 message CatchupRequest {
     BallotG lastCommitedBallotNum = 1;
@@ -37,6 +39,8 @@ message IntraTxnRequest {
     string sender = 1;
     string receiver = 2;
     int64 amount = 3;
+    bool is_cross_shard = 4;
+    bool have_sender = 5;
 }
 
 message Transaction {
@@ -95,4 +99,27 @@ message IntraDecideRequest{
 
 message IntraDecideResponse {
 
+}
+
+message CrossShardPrepareRequest {
+    string sender = 1;
+    string receiver = 2;
+    int64 amount = 3;
+}
+
+message CrossShardPrepareResponse {
+    bool prepared = 1;
+    string error_message = 2;
+}
+
+message CrossShardCommitRequest {
+    bool is_commit = 1;
+    string sender = 2;
+    string receiver = 3;
+    int64 amount = 4;
+}
+
+message CrossShardCommitResponse {
+    bool success = 1;
+    string message = 2;
 }

@@ -95,6 +95,8 @@ inline constexpr IntraTxnRequest::Impl_::Impl_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         amount_{::int64_t{0}},
+        is_cross_shard_{false},
+        have_sender_{false},
         _cached_size_{0} {}
 
 template <typename>
@@ -179,6 +181,125 @@ struct EmptyDefaultTypeInternal {
 
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 EmptyDefaultTypeInternal _Empty_default_instance_;
+
+inline constexpr CrossShardPrepareResponse::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : error_message_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        prepared_{false},
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR CrossShardPrepareResponse::CrossShardPrepareResponse(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct CrossShardPrepareResponseDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR CrossShardPrepareResponseDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~CrossShardPrepareResponseDefaultTypeInternal() {}
+  union {
+    CrossShardPrepareResponse _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 CrossShardPrepareResponseDefaultTypeInternal _CrossShardPrepareResponse_default_instance_;
+
+inline constexpr CrossShardPrepareRequest::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : sender_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        receiver_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        amount_{::int64_t{0}},
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR CrossShardPrepareRequest::CrossShardPrepareRequest(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct CrossShardPrepareRequestDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR CrossShardPrepareRequestDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~CrossShardPrepareRequestDefaultTypeInternal() {}
+  union {
+    CrossShardPrepareRequest _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 CrossShardPrepareRequestDefaultTypeInternal _CrossShardPrepareRequest_default_instance_;
+
+inline constexpr CrossShardCommitResponse::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : message_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        success_{false},
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR CrossShardCommitResponse::CrossShardCommitResponse(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct CrossShardCommitResponseDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR CrossShardCommitResponseDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~CrossShardCommitResponseDefaultTypeInternal() {}
+  union {
+    CrossShardCommitResponse _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 CrossShardCommitResponseDefaultTypeInternal _CrossShardCommitResponse_default_instance_;
+
+inline constexpr CrossShardCommitRequest::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : sender_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        receiver_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        amount_{::int64_t{0}},
+        is_commit_{false},
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR CrossShardCommitRequest::CrossShardCommitRequest(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct CrossShardCommitRequestDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR CrossShardCommitRequestDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~CrossShardCommitRequestDefaultTypeInternal() {}
+  union {
+    CrossShardCommitRequest _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 CrossShardCommitRequestDefaultTypeInternal _CrossShardCommitRequest_default_instance_;
 
 inline constexpr ConnectResponse::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
@@ -517,6 +638,8 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::twopc::IntraTxnRequest, _impl_.sender_),
         PROTOBUF_FIELD_OFFSET(::twopc::IntraTxnRequest, _impl_.receiver_),
         PROTOBUF_FIELD_OFFSET(::twopc::IntraTxnRequest, _impl_.amount_),
+        PROTOBUF_FIELD_OFFSET(::twopc::IntraTxnRequest, _impl_.is_cross_shard_),
+        PROTOBUF_FIELD_OFFSET(::twopc::IntraTxnRequest, _impl_.have_sender_),
         ~0u,  // no _has_bits_
         PROTOBUF_FIELD_OFFSET(::twopc::Transaction, _internal_metadata_),
         ~0u,  // no _extensions_
@@ -634,6 +757,49 @@ const ::uint32_t
         ~0u,  // no _inlined_string_donated_
         ~0u,  // no _split_
         ~0u,  // no sizeof(Split)
+        ~0u,  // no _has_bits_
+        PROTOBUF_FIELD_OFFSET(::twopc::CrossShardPrepareRequest, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::twopc::CrossShardPrepareRequest, _impl_.sender_),
+        PROTOBUF_FIELD_OFFSET(::twopc::CrossShardPrepareRequest, _impl_.receiver_),
+        PROTOBUF_FIELD_OFFSET(::twopc::CrossShardPrepareRequest, _impl_.amount_),
+        ~0u,  // no _has_bits_
+        PROTOBUF_FIELD_OFFSET(::twopc::CrossShardPrepareResponse, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::twopc::CrossShardPrepareResponse, _impl_.prepared_),
+        PROTOBUF_FIELD_OFFSET(::twopc::CrossShardPrepareResponse, _impl_.error_message_),
+        ~0u,  // no _has_bits_
+        PROTOBUF_FIELD_OFFSET(::twopc::CrossShardCommitRequest, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::twopc::CrossShardCommitRequest, _impl_.is_commit_),
+        PROTOBUF_FIELD_OFFSET(::twopc::CrossShardCommitRequest, _impl_.sender_),
+        PROTOBUF_FIELD_OFFSET(::twopc::CrossShardCommitRequest, _impl_.receiver_),
+        PROTOBUF_FIELD_OFFSET(::twopc::CrossShardCommitRequest, _impl_.amount_),
+        ~0u,  // no _has_bits_
+        PROTOBUF_FIELD_OFFSET(::twopc::CrossShardCommitResponse, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::twopc::CrossShardCommitResponse, _impl_.success_),
+        PROTOBUF_FIELD_OFFSET(::twopc::CrossShardCommitResponse, _impl_.message_),
 };
 
 static const ::_pbi::MigrationSchema
@@ -644,16 +810,20 @@ static const ::_pbi::MigrationSchema
         {28, -1, -1, sizeof(::twopc::ConnectRequest)},
         {37, -1, -1, sizeof(::twopc::ConnectResponse)},
         {46, -1, -1, sizeof(::twopc::IntraTxnRequest)},
-        {57, -1, -1, sizeof(::twopc::Transaction)},
-        {69, -1, -1, sizeof(::twopc::Block)},
-        {78, -1, -1, sizeof(::twopc::IntraTxnResponse)},
-        {87, -1, -1, sizeof(::twopc::BallotG)},
-        {97, 107, -1, sizeof(::twopc::IntraPrepareRequest)},
-        {109, 124, -1, sizeof(::twopc::IntraPrepareResponse)},
-        {131, 142, -1, sizeof(::twopc::IntraAcceptRequest)},
-        {145, -1, -1, sizeof(::twopc::IntraAcceptResponse)},
-        {154, 164, -1, sizeof(::twopc::IntraDecideRequest)},
-        {166, -1, -1, sizeof(::twopc::IntraDecideResponse)},
+        {59, -1, -1, sizeof(::twopc::Transaction)},
+        {71, -1, -1, sizeof(::twopc::Block)},
+        {80, -1, -1, sizeof(::twopc::IntraTxnResponse)},
+        {89, -1, -1, sizeof(::twopc::BallotG)},
+        {99, 109, -1, sizeof(::twopc::IntraPrepareRequest)},
+        {111, 126, -1, sizeof(::twopc::IntraPrepareResponse)},
+        {133, 144, -1, sizeof(::twopc::IntraAcceptRequest)},
+        {147, -1, -1, sizeof(::twopc::IntraAcceptResponse)},
+        {156, 166, -1, sizeof(::twopc::IntraDecideRequest)},
+        {168, -1, -1, sizeof(::twopc::IntraDecideResponse)},
+        {176, -1, -1, sizeof(::twopc::CrossShardPrepareRequest)},
+        {187, -1, -1, sizeof(::twopc::CrossShardPrepareResponse)},
+        {197, -1, -1, sizeof(::twopc::CrossShardCommitRequest)},
+        {209, -1, -1, sizeof(::twopc::CrossShardCommitResponse)},
 };
 static const ::_pb::Message* const file_default_instances[] = {
     &::twopc::_Empty_default_instance_._instance,
@@ -672,6 +842,10 @@ static const ::_pb::Message* const file_default_instances[] = {
     &::twopc::_IntraAcceptResponse_default_instance_._instance,
     &::twopc::_IntraDecideRequest_default_instance_._instance,
     &::twopc::_IntraDecideResponse_default_instance_._instance,
+    &::twopc::_CrossShardPrepareRequest_default_instance_._instance,
+    &::twopc::_CrossShardPrepareResponse_default_instance_._instance,
+    &::twopc::_CrossShardCommitRequest_default_instance_._instance,
+    &::twopc::_CrossShardCommitResponse_default_instance_._instance,
 };
 const char descriptor_table_protodef_2pc_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
     protodesc_cold) = {
@@ -680,52 +854,64 @@ const char descriptor_table_protodef_2pc_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIAB
     "wopc.BallotG\"6\n\017CatchupResponse\022#\n\rcatch"
     "upBlocks\030\001 \001(\0132\014.twopc.Block\"\"\n\016ConnectR"
     "equest\022\020\n\010is_alive\030\001 \001(\010\"\"\n\017ConnectRespo"
-    "nse\022\017\n\007success\030\001 \001(\010\"C\n\017IntraTxnRequest\022"
+    "nse\022\017\n\007success\030\001 \001(\010\"p\n\017IntraTxnRequest\022"
     "\016\n\006sender\030\001 \001(\t\022\020\n\010receiver\030\002 \001(\t\022\016\n\006amo"
-    "unt\030\003 \001(\003\"N\n\013Transaction\022\016\n\006sender\030\001 \001(\t"
-    "\022\020\n\010receiver\030\002 \001(\t\022\016\n\006amount\030\003 \001(\005\022\r\n\005tx"
-    "nId\030\004 \001(\t\"1\n\005Block\022(\n\014transactions\030\001 \003(\013"
-    "2\022.twopc.Transaction\"\"\n\020IntraTxnResponse"
-    "\022\016\n\006status\030\001 \001(\t\"3\n\007BallotG\022\026\n\016sequenceN"
-    "umber\030\001 \001(\t\022\020\n\010serverId\030\002 \001(\t\"g\n\023IntraPr"
-    "epareRequest\022!\n\tballotNum\030\001 \001(\0132\016.twopc."
-    "BallotG\022-\n\025lastCommitedBallotNum\030\002 \001(\0132\016"
-    ".twopc.BallotG\"\373\001\n\024IntraPrepareResponse\022"
-    "\021\n\tserver_id\030\001 \001(\t\022!\n\tballotNum\030\002 \001(\0132\016."
-    "twopc.BallotG\022!\n\tacceptNum\030\003 \001(\0132\016.twopc"
-    ".BallotG\022-\n\025lastCommitedBallotNum\030\004 \001(\0132"
-    "\016.twopc.BallotG\022\025\n\rshouldCatchup\030\005 \001(\010\022#"
-    "\n\rcatchupBlocks\030\006 \001(\0132\014.twopc.Block\022\037\n\ta"
-    "cceptVal\030\007 \001(\0132\014.twopc.Block\"Y\n\022IntraAcc"
-    "eptRequest\022\016\n\006sender\030\001 \001(\t\022\020\n\010receiver\030\002"
-    " \001(\t\022!\n\tballotNum\030\003 \001(\0132\016.twopc.BallotG\""
-    "%\n\023IntraAcceptResponse\022\016\n\006status\030\001 \001(\t\"D"
-    "\n\022IntraDecideRequest\022\013\n\003txn\030\001 \001(\t\022!\n\tbal"
-    "lotNum\030\002 \001(\0132\016.twopc.BallotG\"\025\n\023IntraDec"
-    "ideResponse2\301\003\n\014TwoPCService\022$\n\004Ping\022\014.t"
-    "wopc.Empty\032\014.twopc.Empty\"\000\022B\n\017ProcessTxn"
-    "Intra\022\026.twopc.IntraTxnRequest\032\027.twopc.In"
-    "traTxnResponse\022G\n\014IntraPrepare\022\032.twopc.I"
-    "ntraPrepareRequest\032\033.twopc.IntraPrepareR"
-    "esponse\022D\n\013IntraAccept\022\031.twopc.IntraAcce"
-    "ptRequest\032\032.twopc.IntraAcceptResponse\022D\n"
-    "\013IntraDecide\022\031.twopc.IntraDecideRequest\032"
-    "\032.twopc.IntraDecideResponse\0228\n\007Connect\022\025"
-    ".twopc.ConnectRequest\032\026.twopc.ConnectRes"
-    "ponse\0228\n\007Catchup\022\025.twopc.CatchupRequest\032"
-    "\026.twopc.CatchupResponseb\006proto3"
+    "unt\030\003 \001(\003\022\026\n\016is_cross_shard\030\004 \001(\010\022\023\n\013hav"
+    "e_sender\030\005 \001(\010\"N\n\013Transaction\022\016\n\006sender\030"
+    "\001 \001(\t\022\020\n\010receiver\030\002 \001(\t\022\016\n\006amount\030\003 \001(\005\022"
+    "\r\n\005txnId\030\004 \001(\t\"1\n\005Block\022(\n\014transactions\030"
+    "\001 \003(\0132\022.twopc.Transaction\"\"\n\020IntraTxnRes"
+    "ponse\022\016\n\006status\030\001 \001(\t\"3\n\007BallotG\022\026\n\016sequ"
+    "enceNumber\030\001 \001(\t\022\020\n\010serverId\030\002 \001(\t\"g\n\023In"
+    "traPrepareRequest\022!\n\tballotNum\030\001 \001(\0132\016.t"
+    "wopc.BallotG\022-\n\025lastCommitedBallotNum\030\002 "
+    "\001(\0132\016.twopc.BallotG\"\373\001\n\024IntraPrepareResp"
+    "onse\022\021\n\tserver_id\030\001 \001(\t\022!\n\tballotNum\030\002 \001"
+    "(\0132\016.twopc.BallotG\022!\n\tacceptNum\030\003 \001(\0132\016."
+    "twopc.BallotG\022-\n\025lastCommitedBallotNum\030\004"
+    " \001(\0132\016.twopc.BallotG\022\025\n\rshouldCatchup\030\005 "
+    "\001(\010\022#\n\rcatchupBlocks\030\006 \001(\0132\014.twopc.Block"
+    "\022\037\n\tacceptVal\030\007 \001(\0132\014.twopc.Block\"Y\n\022Int"
+    "raAcceptRequest\022\016\n\006sender\030\001 \001(\t\022\020\n\010recei"
+    "ver\030\002 \001(\t\022!\n\tballotNum\030\003 \001(\0132\016.twopc.Bal"
+    "lotG\"%\n\023IntraAcceptResponse\022\016\n\006status\030\001 "
+    "\001(\t\"D\n\022IntraDecideRequest\022\013\n\003txn\030\001 \001(\t\022!"
+    "\n\tballotNum\030\002 \001(\0132\016.twopc.BallotG\"\025\n\023Int"
+    "raDecideResponse\"L\n\030CrossShardPrepareReq"
+    "uest\022\016\n\006sender\030\001 \001(\t\022\020\n\010receiver\030\002 \001(\t\022\016"
+    "\n\006amount\030\003 \001(\003\"D\n\031CrossShardPrepareRespo"
+    "nse\022\020\n\010prepared\030\001 \001(\010\022\025\n\rerror_message\030\002"
+    " \001(\t\"^\n\027CrossShardCommitRequest\022\021\n\tis_co"
+    "mmit\030\001 \001(\010\022\016\n\006sender\030\002 \001(\t\022\020\n\010receiver\030\003"
+    " \001(\t\022\016\n\006amount\030\004 \001(\003\"<\n\030CrossShardCommit"
+    "Response\022\017\n\007success\030\001 \001(\010\022\017\n\007message\030\002 \001"
+    "(\t2\272\004\n\014TwoPCService\022B\n\017ProcessTxnIntra\022\026"
+    ".twopc.IntraTxnRequest\032\027.twopc.IntraTxnR"
+    "esponse\022G\n\014IntraPrepare\022\032.twopc.IntraPre"
+    "pareRequest\032\033.twopc.IntraPrepareResponse"
+    "\022D\n\013IntraAccept\022\031.twopc.IntraAcceptReque"
+    "st\032\032.twopc.IntraAcceptResponse\022D\n\013IntraD"
+    "ecide\022\031.twopc.IntraDecideRequest\032\032.twopc"
+    ".IntraDecideResponse\0228\n\007Connect\022\025.twopc."
+    "ConnectRequest\032\026.twopc.ConnectResponse\0228"
+    "\n\007Catchup\022\025.twopc.CatchupRequest\032\026.twopc"
+    ".CatchupResponse\022O\n\nPrepareTxn\022\037.twopc.C"
+    "rossShardPrepareRequest\032 .twopc.CrossSha"
+    "rdPrepareResponse\022L\n\tCommitTxn\022\036.twopc.C"
+    "rossShardCommitRequest\032\037.twopc.CrossShar"
+    "dCommitResponseb\006proto3"
 };
 static ::absl::once_flag descriptor_table_2pc_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_2pc_2eproto = {
     false,
     false,
-    1551,
+    2023,
     descriptor_table_protodef_2pc_2eproto,
     "2pc.proto",
     &descriptor_table_2pc_2eproto_once,
     nullptr,
     0,
-    16,
+    20,
     schemas,
     file_default_instances,
     TableStruct_2pc_2eproto::offsets,
@@ -1746,7 +1932,13 @@ IntraTxnRequest::IntraTxnRequest(
   _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
   new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
-  _impl_.amount_ = from._impl_.amount_;
+  ::memcpy(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, amount_),
+           reinterpret_cast<const char *>(&from._impl_) +
+               offsetof(Impl_, amount_),
+           offsetof(Impl_, have_sender_) -
+               offsetof(Impl_, amount_) +
+               sizeof(Impl_::have_sender_));
 
   // @@protoc_insertion_point(copy_constructor:twopc.IntraTxnRequest)
 }
@@ -1759,7 +1951,12 @@ inline PROTOBUF_NDEBUG_INLINE IntraTxnRequest::Impl_::Impl_(
 
 inline void IntraTxnRequest::SharedCtor(::_pb::Arena* arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
-  _impl_.amount_ = {};
+  ::memset(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, amount_),
+           0,
+           offsetof(Impl_, have_sender_) -
+               offsetof(Impl_, amount_) +
+               sizeof(Impl_::have_sender_));
 }
 IntraTxnRequest::~IntraTxnRequest() {
   // @@protoc_insertion_point(destructor:twopc.IntraTxnRequest)
@@ -1802,15 +1999,15 @@ const ::google::protobuf::MessageLite::ClassData* IntraTxnRequest::GetClassData(
   return _class_data_.base();
 }
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::_pbi::TcParseTable<2, 3, 0, 44, 2> IntraTxnRequest::_table_ = {
+const ::_pbi::TcParseTable<3, 5, 0, 44, 2> IntraTxnRequest::_table_ = {
   {
     0,  // no _has_bits_
     0, // no _extensions_
-    3, 24,  // max_field_number, fast_idx_mask
+    5, 56,  // max_field_number, fast_idx_mask
     offsetof(decltype(_table_), field_lookup_table),
-    4294967288,  // skipmap
+    4294967264,  // skipmap
     offsetof(decltype(_table_), field_entries),
-    3,  // num_field_entries
+    5,  // num_field_entries
     0,  // num_aux_entries
     offsetof(decltype(_table_), field_names),  // no aux_entries
     _class_data_.base(),
@@ -1830,6 +2027,14 @@ const ::_pbi::TcParseTable<2, 3, 0, 44, 2> IntraTxnRequest::_table_ = {
     // int64 amount = 3;
     {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(IntraTxnRequest, _impl_.amount_), 63>(),
      {24, 63, 0, PROTOBUF_FIELD_OFFSET(IntraTxnRequest, _impl_.amount_)}},
+    // bool is_cross_shard = 4;
+    {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(IntraTxnRequest, _impl_.is_cross_shard_), 63>(),
+     {32, 63, 0, PROTOBUF_FIELD_OFFSET(IntraTxnRequest, _impl_.is_cross_shard_)}},
+    // bool have_sender = 5;
+    {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(IntraTxnRequest, _impl_.have_sender_), 63>(),
+     {40, 63, 0, PROTOBUF_FIELD_OFFSET(IntraTxnRequest, _impl_.have_sender_)}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
   }}, {{
     65535, 65535
   }}, {{
@@ -1842,6 +2047,12 @@ const ::_pbi::TcParseTable<2, 3, 0, 44, 2> IntraTxnRequest::_table_ = {
     // int64 amount = 3;
     {PROTOBUF_FIELD_OFFSET(IntraTxnRequest, _impl_.amount_), 0, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kInt64)},
+    // bool is_cross_shard = 4;
+    {PROTOBUF_FIELD_OFFSET(IntraTxnRequest, _impl_.is_cross_shard_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kBool)},
+    // bool have_sender = 5;
+    {PROTOBUF_FIELD_OFFSET(IntraTxnRequest, _impl_.have_sender_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kBool)},
   }},
   // no aux_entries
   {{
@@ -1861,7 +2072,9 @@ PROTOBUF_NOINLINE void IntraTxnRequest::Clear() {
 
   _impl_.sender_.ClearToEmpty();
   _impl_.receiver_.ClearToEmpty();
-  _impl_.amount_ = ::int64_t{0};
+  ::memset(&_impl_.amount_, 0, static_cast<::size_t>(
+      reinterpret_cast<char*>(&_impl_.have_sender_) -
+      reinterpret_cast<char*>(&_impl_.amount_)) + sizeof(_impl_.have_sender_));
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
 
@@ -1901,6 +2114,20 @@ PROTOBUF_NOINLINE void IntraTxnRequest::Clear() {
             target = ::google::protobuf::internal::WireFormatLite::
                 WriteInt64ToArrayWithField<3>(
                     stream, this_._internal_amount(), target);
+          }
+
+          // bool is_cross_shard = 4;
+          if (this_._internal_is_cross_shard() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteBoolToArray(
+                4, this_._internal_is_cross_shard(), target);
+          }
+
+          // bool have_sender = 5;
+          if (this_._internal_have_sender() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteBoolToArray(
+                5, this_._internal_have_sender(), target);
           }
 
           if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
@@ -1943,6 +2170,14 @@ PROTOBUF_NOINLINE void IntraTxnRequest::Clear() {
               total_size += ::_pbi::WireFormatLite::Int64SizePlusOne(
                   this_._internal_amount());
             }
+            // bool is_cross_shard = 4;
+            if (this_._internal_is_cross_shard() != 0) {
+              total_size += 2;
+            }
+            // bool have_sender = 5;
+            if (this_._internal_have_sender() != 0) {
+              total_size += 2;
+            }
           }
           return this_.MaybeComputeUnknownFieldsSize(total_size,
                                                      &this_._impl_._cached_size_);
@@ -1965,6 +2200,12 @@ void IntraTxnRequest::MergeImpl(::google::protobuf::MessageLite& to_msg, const :
   if (from._internal_amount() != 0) {
     _this->_impl_.amount_ = from._impl_.amount_;
   }
+  if (from._internal_is_cross_shard() != 0) {
+    _this->_impl_.is_cross_shard_ = from._impl_.is_cross_shard_;
+  }
+  if (from._internal_have_sender() != 0) {
+    _this->_impl_.have_sender_ = from._impl_.have_sender_;
+  }
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
 }
 
@@ -1983,7 +2224,12 @@ void IntraTxnRequest::InternalSwap(IntraTxnRequest* PROTOBUF_RESTRICT other) {
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.sender_, &other->_impl_.sender_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.receiver_, &other->_impl_.receiver_, arena);
-        swap(_impl_.amount_, other->_impl_.amount_);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(IntraTxnRequest, _impl_.have_sender_)
+      + sizeof(IntraTxnRequest::_impl_.have_sender_)
+      - PROTOBUF_FIELD_OFFSET(IntraTxnRequest, _impl_.amount_)>(
+          reinterpret_cast<char*>(&_impl_.amount_),
+          reinterpret_cast<char*>(&other->_impl_.amount_));
 }
 
 ::google::protobuf::Metadata IntraTxnRequest::GetMetadata() const {
@@ -4647,6 +4893,1095 @@ const ::_pbi::TcParseTable<0, 0, 0, 0, 2> IntraDecideResponse::_table_ = {
 
 ::google::protobuf::Metadata IntraDecideResponse::GetMetadata() const {
   return ::google::protobuf::internal::ZeroFieldsBase::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class CrossShardPrepareRequest::_Internal {
+ public:
+};
+
+CrossShardPrepareRequest::CrossShardPrepareRequest(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:twopc.CrossShardPrepareRequest)
+}
+inline PROTOBUF_NDEBUG_INLINE CrossShardPrepareRequest::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from, const ::twopc::CrossShardPrepareRequest& from_msg)
+      : sender_(arena, from.sender_),
+        receiver_(arena, from.receiver_),
+        _cached_size_{0} {}
+
+CrossShardPrepareRequest::CrossShardPrepareRequest(
+    ::google::protobuf::Arena* arena,
+    const CrossShardPrepareRequest& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  CrossShardPrepareRequest* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  _impl_.amount_ = from._impl_.amount_;
+
+  // @@protoc_insertion_point(copy_constructor:twopc.CrossShardPrepareRequest)
+}
+inline PROTOBUF_NDEBUG_INLINE CrossShardPrepareRequest::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : sender_(arena),
+        receiver_(arena),
+        _cached_size_{0} {}
+
+inline void CrossShardPrepareRequest::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  _impl_.amount_ = {};
+}
+CrossShardPrepareRequest::~CrossShardPrepareRequest() {
+  // @@protoc_insertion_point(destructor:twopc.CrossShardPrepareRequest)
+  _internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  SharedDtor();
+}
+inline void CrossShardPrepareRequest::SharedDtor() {
+  ABSL_DCHECK(GetArena() == nullptr);
+  _impl_.sender_.Destroy();
+  _impl_.receiver_.Destroy();
+  _impl_.~Impl_();
+}
+
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::MessageLite::ClassDataFull
+    CrossShardPrepareRequest::_class_data_ = {
+        ::google::protobuf::Message::ClassData{
+            &_CrossShardPrepareRequest_default_instance_._instance,
+            &_table_.header,
+            nullptr,  // OnDemandRegisterArenaDtor
+            nullptr,  // IsInitialized
+            &CrossShardPrepareRequest::MergeImpl,
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+            ::google::protobuf::Message::GetDeleteImpl<CrossShardPrepareRequest>(),
+            ::google::protobuf::Message::GetNewImpl<CrossShardPrepareRequest>(),
+            ::google::protobuf::Message::GetClearImpl<CrossShardPrepareRequest>(), &CrossShardPrepareRequest::ByteSizeLong,
+                &CrossShardPrepareRequest::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+            PROTOBUF_FIELD_OFFSET(CrossShardPrepareRequest, _impl_._cached_size_),
+            false,
+        },
+        &CrossShardPrepareRequest::kDescriptorMethods,
+        &descriptor_table_2pc_2eproto,
+        nullptr,  // tracker
+};
+const ::google::protobuf::MessageLite::ClassData* CrossShardPrepareRequest::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<2, 3, 0, 53, 2> CrossShardPrepareRequest::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    3, 24,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967288,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    3,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::twopc::CrossShardPrepareRequest>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    {::_pbi::TcParser::MiniParse, {}},
+    // string sender = 1;
+    {::_pbi::TcParser::FastUS1,
+     {10, 63, 0, PROTOBUF_FIELD_OFFSET(CrossShardPrepareRequest, _impl_.sender_)}},
+    // string receiver = 2;
+    {::_pbi::TcParser::FastUS1,
+     {18, 63, 0, PROTOBUF_FIELD_OFFSET(CrossShardPrepareRequest, _impl_.receiver_)}},
+    // int64 amount = 3;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(CrossShardPrepareRequest, _impl_.amount_), 63>(),
+     {24, 63, 0, PROTOBUF_FIELD_OFFSET(CrossShardPrepareRequest, _impl_.amount_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // string sender = 1;
+    {PROTOBUF_FIELD_OFFSET(CrossShardPrepareRequest, _impl_.sender_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // string receiver = 2;
+    {PROTOBUF_FIELD_OFFSET(CrossShardPrepareRequest, _impl_.receiver_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // int64 amount = 3;
+    {PROTOBUF_FIELD_OFFSET(CrossShardPrepareRequest, _impl_.amount_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kInt64)},
+  }},
+  // no aux_entries
+  {{
+    "\36\6\10\0\0\0\0\0"
+    "twopc.CrossShardPrepareRequest"
+    "sender"
+    "receiver"
+  }},
+};
+
+PROTOBUF_NOINLINE void CrossShardPrepareRequest::Clear() {
+// @@protoc_insertion_point(message_clear_start:twopc.CrossShardPrepareRequest)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  _impl_.sender_.ClearToEmpty();
+  _impl_.receiver_.ClearToEmpty();
+  _impl_.amount_ = ::int64_t{0};
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* CrossShardPrepareRequest::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const CrossShardPrepareRequest& this_ = static_cast<const CrossShardPrepareRequest&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* CrossShardPrepareRequest::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const CrossShardPrepareRequest& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:twopc.CrossShardPrepareRequest)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          // string sender = 1;
+          if (!this_._internal_sender().empty()) {
+            const std::string& _s = this_._internal_sender();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "twopc.CrossShardPrepareRequest.sender");
+            target = stream->WriteStringMaybeAliased(1, _s, target);
+          }
+
+          // string receiver = 2;
+          if (!this_._internal_receiver().empty()) {
+            const std::string& _s = this_._internal_receiver();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "twopc.CrossShardPrepareRequest.receiver");
+            target = stream->WriteStringMaybeAliased(2, _s, target);
+          }
+
+          // int64 amount = 3;
+          if (this_._internal_amount() != 0) {
+            target = ::google::protobuf::internal::WireFormatLite::
+                WriteInt64ToArrayWithField<3>(
+                    stream, this_._internal_amount(), target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:twopc.CrossShardPrepareRequest)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t CrossShardPrepareRequest::ByteSizeLong(const MessageLite& base) {
+          const CrossShardPrepareRequest& this_ = static_cast<const CrossShardPrepareRequest&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t CrossShardPrepareRequest::ByteSizeLong() const {
+          const CrossShardPrepareRequest& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:twopc.CrossShardPrepareRequest)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+          ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+           {
+            // string sender = 1;
+            if (!this_._internal_sender().empty()) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_sender());
+            }
+            // string receiver = 2;
+            if (!this_._internal_receiver().empty()) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_receiver());
+            }
+            // int64 amount = 3;
+            if (this_._internal_amount() != 0) {
+              total_size += ::_pbi::WireFormatLite::Int64SizePlusOne(
+                  this_._internal_amount());
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void CrossShardPrepareRequest::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<CrossShardPrepareRequest*>(&to_msg);
+  auto& from = static_cast<const CrossShardPrepareRequest&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:twopc.CrossShardPrepareRequest)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (!from._internal_sender().empty()) {
+    _this->_internal_set_sender(from._internal_sender());
+  }
+  if (!from._internal_receiver().empty()) {
+    _this->_internal_set_receiver(from._internal_receiver());
+  }
+  if (from._internal_amount() != 0) {
+    _this->_impl_.amount_ = from._impl_.amount_;
+  }
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void CrossShardPrepareRequest::CopyFrom(const CrossShardPrepareRequest& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:twopc.CrossShardPrepareRequest)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void CrossShardPrepareRequest::InternalSwap(CrossShardPrepareRequest* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.sender_, &other->_impl_.sender_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.receiver_, &other->_impl_.receiver_, arena);
+        swap(_impl_.amount_, other->_impl_.amount_);
+}
+
+::google::protobuf::Metadata CrossShardPrepareRequest::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class CrossShardPrepareResponse::_Internal {
+ public:
+};
+
+CrossShardPrepareResponse::CrossShardPrepareResponse(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:twopc.CrossShardPrepareResponse)
+}
+inline PROTOBUF_NDEBUG_INLINE CrossShardPrepareResponse::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from, const ::twopc::CrossShardPrepareResponse& from_msg)
+      : error_message_(arena, from.error_message_),
+        _cached_size_{0} {}
+
+CrossShardPrepareResponse::CrossShardPrepareResponse(
+    ::google::protobuf::Arena* arena,
+    const CrossShardPrepareResponse& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  CrossShardPrepareResponse* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  _impl_.prepared_ = from._impl_.prepared_;
+
+  // @@protoc_insertion_point(copy_constructor:twopc.CrossShardPrepareResponse)
+}
+inline PROTOBUF_NDEBUG_INLINE CrossShardPrepareResponse::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : error_message_(arena),
+        _cached_size_{0} {}
+
+inline void CrossShardPrepareResponse::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  _impl_.prepared_ = {};
+}
+CrossShardPrepareResponse::~CrossShardPrepareResponse() {
+  // @@protoc_insertion_point(destructor:twopc.CrossShardPrepareResponse)
+  _internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  SharedDtor();
+}
+inline void CrossShardPrepareResponse::SharedDtor() {
+  ABSL_DCHECK(GetArena() == nullptr);
+  _impl_.error_message_.Destroy();
+  _impl_.~Impl_();
+}
+
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::MessageLite::ClassDataFull
+    CrossShardPrepareResponse::_class_data_ = {
+        ::google::protobuf::Message::ClassData{
+            &_CrossShardPrepareResponse_default_instance_._instance,
+            &_table_.header,
+            nullptr,  // OnDemandRegisterArenaDtor
+            nullptr,  // IsInitialized
+            &CrossShardPrepareResponse::MergeImpl,
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+            ::google::protobuf::Message::GetDeleteImpl<CrossShardPrepareResponse>(),
+            ::google::protobuf::Message::GetNewImpl<CrossShardPrepareResponse>(),
+            ::google::protobuf::Message::GetClearImpl<CrossShardPrepareResponse>(), &CrossShardPrepareResponse::ByteSizeLong,
+                &CrossShardPrepareResponse::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+            PROTOBUF_FIELD_OFFSET(CrossShardPrepareResponse, _impl_._cached_size_),
+            false,
+        },
+        &CrossShardPrepareResponse::kDescriptorMethods,
+        &descriptor_table_2pc_2eproto,
+        nullptr,  // tracker
+};
+const ::google::protobuf::MessageLite::ClassData* CrossShardPrepareResponse::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<1, 2, 0, 53, 2> CrossShardPrepareResponse::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    2, 8,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967292,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    2,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::twopc::CrossShardPrepareResponse>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    // string error_message = 2;
+    {::_pbi::TcParser::FastUS1,
+     {18, 63, 0, PROTOBUF_FIELD_OFFSET(CrossShardPrepareResponse, _impl_.error_message_)}},
+    // bool prepared = 1;
+    {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(CrossShardPrepareResponse, _impl_.prepared_), 63>(),
+     {8, 63, 0, PROTOBUF_FIELD_OFFSET(CrossShardPrepareResponse, _impl_.prepared_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // bool prepared = 1;
+    {PROTOBUF_FIELD_OFFSET(CrossShardPrepareResponse, _impl_.prepared_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kBool)},
+    // string error_message = 2;
+    {PROTOBUF_FIELD_OFFSET(CrossShardPrepareResponse, _impl_.error_message_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+  }},
+  // no aux_entries
+  {{
+    "\37\0\15\0\0\0\0\0"
+    "twopc.CrossShardPrepareResponse"
+    "error_message"
+  }},
+};
+
+PROTOBUF_NOINLINE void CrossShardPrepareResponse::Clear() {
+// @@protoc_insertion_point(message_clear_start:twopc.CrossShardPrepareResponse)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  _impl_.error_message_.ClearToEmpty();
+  _impl_.prepared_ = false;
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* CrossShardPrepareResponse::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const CrossShardPrepareResponse& this_ = static_cast<const CrossShardPrepareResponse&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* CrossShardPrepareResponse::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const CrossShardPrepareResponse& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:twopc.CrossShardPrepareResponse)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          // bool prepared = 1;
+          if (this_._internal_prepared() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteBoolToArray(
+                1, this_._internal_prepared(), target);
+          }
+
+          // string error_message = 2;
+          if (!this_._internal_error_message().empty()) {
+            const std::string& _s = this_._internal_error_message();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "twopc.CrossShardPrepareResponse.error_message");
+            target = stream->WriteStringMaybeAliased(2, _s, target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:twopc.CrossShardPrepareResponse)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t CrossShardPrepareResponse::ByteSizeLong(const MessageLite& base) {
+          const CrossShardPrepareResponse& this_ = static_cast<const CrossShardPrepareResponse&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t CrossShardPrepareResponse::ByteSizeLong() const {
+          const CrossShardPrepareResponse& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:twopc.CrossShardPrepareResponse)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+          ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+           {
+            // string error_message = 2;
+            if (!this_._internal_error_message().empty()) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_error_message());
+            }
+            // bool prepared = 1;
+            if (this_._internal_prepared() != 0) {
+              total_size += 2;
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void CrossShardPrepareResponse::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<CrossShardPrepareResponse*>(&to_msg);
+  auto& from = static_cast<const CrossShardPrepareResponse&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:twopc.CrossShardPrepareResponse)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (!from._internal_error_message().empty()) {
+    _this->_internal_set_error_message(from._internal_error_message());
+  }
+  if (from._internal_prepared() != 0) {
+    _this->_impl_.prepared_ = from._impl_.prepared_;
+  }
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void CrossShardPrepareResponse::CopyFrom(const CrossShardPrepareResponse& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:twopc.CrossShardPrepareResponse)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void CrossShardPrepareResponse::InternalSwap(CrossShardPrepareResponse* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.error_message_, &other->_impl_.error_message_, arena);
+        swap(_impl_.prepared_, other->_impl_.prepared_);
+}
+
+::google::protobuf::Metadata CrossShardPrepareResponse::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class CrossShardCommitRequest::_Internal {
+ public:
+};
+
+CrossShardCommitRequest::CrossShardCommitRequest(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:twopc.CrossShardCommitRequest)
+}
+inline PROTOBUF_NDEBUG_INLINE CrossShardCommitRequest::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from, const ::twopc::CrossShardCommitRequest& from_msg)
+      : sender_(arena, from.sender_),
+        receiver_(arena, from.receiver_),
+        _cached_size_{0} {}
+
+CrossShardCommitRequest::CrossShardCommitRequest(
+    ::google::protobuf::Arena* arena,
+    const CrossShardCommitRequest& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  CrossShardCommitRequest* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::memcpy(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, amount_),
+           reinterpret_cast<const char *>(&from._impl_) +
+               offsetof(Impl_, amount_),
+           offsetof(Impl_, is_commit_) -
+               offsetof(Impl_, amount_) +
+               sizeof(Impl_::is_commit_));
+
+  // @@protoc_insertion_point(copy_constructor:twopc.CrossShardCommitRequest)
+}
+inline PROTOBUF_NDEBUG_INLINE CrossShardCommitRequest::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : sender_(arena),
+        receiver_(arena),
+        _cached_size_{0} {}
+
+inline void CrossShardCommitRequest::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, amount_),
+           0,
+           offsetof(Impl_, is_commit_) -
+               offsetof(Impl_, amount_) +
+               sizeof(Impl_::is_commit_));
+}
+CrossShardCommitRequest::~CrossShardCommitRequest() {
+  // @@protoc_insertion_point(destructor:twopc.CrossShardCommitRequest)
+  _internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  SharedDtor();
+}
+inline void CrossShardCommitRequest::SharedDtor() {
+  ABSL_DCHECK(GetArena() == nullptr);
+  _impl_.sender_.Destroy();
+  _impl_.receiver_.Destroy();
+  _impl_.~Impl_();
+}
+
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::MessageLite::ClassDataFull
+    CrossShardCommitRequest::_class_data_ = {
+        ::google::protobuf::Message::ClassData{
+            &_CrossShardCommitRequest_default_instance_._instance,
+            &_table_.header,
+            nullptr,  // OnDemandRegisterArenaDtor
+            nullptr,  // IsInitialized
+            &CrossShardCommitRequest::MergeImpl,
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+            ::google::protobuf::Message::GetDeleteImpl<CrossShardCommitRequest>(),
+            ::google::protobuf::Message::GetNewImpl<CrossShardCommitRequest>(),
+            ::google::protobuf::Message::GetClearImpl<CrossShardCommitRequest>(), &CrossShardCommitRequest::ByteSizeLong,
+                &CrossShardCommitRequest::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+            PROTOBUF_FIELD_OFFSET(CrossShardCommitRequest, _impl_._cached_size_),
+            false,
+        },
+        &CrossShardCommitRequest::kDescriptorMethods,
+        &descriptor_table_2pc_2eproto,
+        nullptr,  // tracker
+};
+const ::google::protobuf::MessageLite::ClassData* CrossShardCommitRequest::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<2, 4, 0, 52, 2> CrossShardCommitRequest::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    4, 24,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967280,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    4,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::twopc::CrossShardCommitRequest>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    // int64 amount = 4;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(CrossShardCommitRequest, _impl_.amount_), 63>(),
+     {32, 63, 0, PROTOBUF_FIELD_OFFSET(CrossShardCommitRequest, _impl_.amount_)}},
+    // bool is_commit = 1;
+    {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(CrossShardCommitRequest, _impl_.is_commit_), 63>(),
+     {8, 63, 0, PROTOBUF_FIELD_OFFSET(CrossShardCommitRequest, _impl_.is_commit_)}},
+    // string sender = 2;
+    {::_pbi::TcParser::FastUS1,
+     {18, 63, 0, PROTOBUF_FIELD_OFFSET(CrossShardCommitRequest, _impl_.sender_)}},
+    // string receiver = 3;
+    {::_pbi::TcParser::FastUS1,
+     {26, 63, 0, PROTOBUF_FIELD_OFFSET(CrossShardCommitRequest, _impl_.receiver_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // bool is_commit = 1;
+    {PROTOBUF_FIELD_OFFSET(CrossShardCommitRequest, _impl_.is_commit_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kBool)},
+    // string sender = 2;
+    {PROTOBUF_FIELD_OFFSET(CrossShardCommitRequest, _impl_.sender_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // string receiver = 3;
+    {PROTOBUF_FIELD_OFFSET(CrossShardCommitRequest, _impl_.receiver_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // int64 amount = 4;
+    {PROTOBUF_FIELD_OFFSET(CrossShardCommitRequest, _impl_.amount_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kInt64)},
+  }},
+  // no aux_entries
+  {{
+    "\35\0\6\10\0\0\0\0"
+    "twopc.CrossShardCommitRequest"
+    "sender"
+    "receiver"
+  }},
+};
+
+PROTOBUF_NOINLINE void CrossShardCommitRequest::Clear() {
+// @@protoc_insertion_point(message_clear_start:twopc.CrossShardCommitRequest)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  _impl_.sender_.ClearToEmpty();
+  _impl_.receiver_.ClearToEmpty();
+  ::memset(&_impl_.amount_, 0, static_cast<::size_t>(
+      reinterpret_cast<char*>(&_impl_.is_commit_) -
+      reinterpret_cast<char*>(&_impl_.amount_)) + sizeof(_impl_.is_commit_));
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* CrossShardCommitRequest::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const CrossShardCommitRequest& this_ = static_cast<const CrossShardCommitRequest&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* CrossShardCommitRequest::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const CrossShardCommitRequest& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:twopc.CrossShardCommitRequest)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          // bool is_commit = 1;
+          if (this_._internal_is_commit() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteBoolToArray(
+                1, this_._internal_is_commit(), target);
+          }
+
+          // string sender = 2;
+          if (!this_._internal_sender().empty()) {
+            const std::string& _s = this_._internal_sender();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "twopc.CrossShardCommitRequest.sender");
+            target = stream->WriteStringMaybeAliased(2, _s, target);
+          }
+
+          // string receiver = 3;
+          if (!this_._internal_receiver().empty()) {
+            const std::string& _s = this_._internal_receiver();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "twopc.CrossShardCommitRequest.receiver");
+            target = stream->WriteStringMaybeAliased(3, _s, target);
+          }
+
+          // int64 amount = 4;
+          if (this_._internal_amount() != 0) {
+            target = ::google::protobuf::internal::WireFormatLite::
+                WriteInt64ToArrayWithField<4>(
+                    stream, this_._internal_amount(), target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:twopc.CrossShardCommitRequest)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t CrossShardCommitRequest::ByteSizeLong(const MessageLite& base) {
+          const CrossShardCommitRequest& this_ = static_cast<const CrossShardCommitRequest&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t CrossShardCommitRequest::ByteSizeLong() const {
+          const CrossShardCommitRequest& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:twopc.CrossShardCommitRequest)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+          ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+           {
+            // string sender = 2;
+            if (!this_._internal_sender().empty()) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_sender());
+            }
+            // string receiver = 3;
+            if (!this_._internal_receiver().empty()) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_receiver());
+            }
+            // int64 amount = 4;
+            if (this_._internal_amount() != 0) {
+              total_size += ::_pbi::WireFormatLite::Int64SizePlusOne(
+                  this_._internal_amount());
+            }
+            // bool is_commit = 1;
+            if (this_._internal_is_commit() != 0) {
+              total_size += 2;
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void CrossShardCommitRequest::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<CrossShardCommitRequest*>(&to_msg);
+  auto& from = static_cast<const CrossShardCommitRequest&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:twopc.CrossShardCommitRequest)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (!from._internal_sender().empty()) {
+    _this->_internal_set_sender(from._internal_sender());
+  }
+  if (!from._internal_receiver().empty()) {
+    _this->_internal_set_receiver(from._internal_receiver());
+  }
+  if (from._internal_amount() != 0) {
+    _this->_impl_.amount_ = from._impl_.amount_;
+  }
+  if (from._internal_is_commit() != 0) {
+    _this->_impl_.is_commit_ = from._impl_.is_commit_;
+  }
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void CrossShardCommitRequest::CopyFrom(const CrossShardCommitRequest& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:twopc.CrossShardCommitRequest)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void CrossShardCommitRequest::InternalSwap(CrossShardCommitRequest* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.sender_, &other->_impl_.sender_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.receiver_, &other->_impl_.receiver_, arena);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(CrossShardCommitRequest, _impl_.is_commit_)
+      + sizeof(CrossShardCommitRequest::_impl_.is_commit_)
+      - PROTOBUF_FIELD_OFFSET(CrossShardCommitRequest, _impl_.amount_)>(
+          reinterpret_cast<char*>(&_impl_.amount_),
+          reinterpret_cast<char*>(&other->_impl_.amount_));
+}
+
+::google::protobuf::Metadata CrossShardCommitRequest::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class CrossShardCommitResponse::_Internal {
+ public:
+};
+
+CrossShardCommitResponse::CrossShardCommitResponse(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:twopc.CrossShardCommitResponse)
+}
+inline PROTOBUF_NDEBUG_INLINE CrossShardCommitResponse::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from, const ::twopc::CrossShardCommitResponse& from_msg)
+      : message_(arena, from.message_),
+        _cached_size_{0} {}
+
+CrossShardCommitResponse::CrossShardCommitResponse(
+    ::google::protobuf::Arena* arena,
+    const CrossShardCommitResponse& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  CrossShardCommitResponse* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  _impl_.success_ = from._impl_.success_;
+
+  // @@protoc_insertion_point(copy_constructor:twopc.CrossShardCommitResponse)
+}
+inline PROTOBUF_NDEBUG_INLINE CrossShardCommitResponse::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : message_(arena),
+        _cached_size_{0} {}
+
+inline void CrossShardCommitResponse::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  _impl_.success_ = {};
+}
+CrossShardCommitResponse::~CrossShardCommitResponse() {
+  // @@protoc_insertion_point(destructor:twopc.CrossShardCommitResponse)
+  _internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  SharedDtor();
+}
+inline void CrossShardCommitResponse::SharedDtor() {
+  ABSL_DCHECK(GetArena() == nullptr);
+  _impl_.message_.Destroy();
+  _impl_.~Impl_();
+}
+
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::MessageLite::ClassDataFull
+    CrossShardCommitResponse::_class_data_ = {
+        ::google::protobuf::Message::ClassData{
+            &_CrossShardCommitResponse_default_instance_._instance,
+            &_table_.header,
+            nullptr,  // OnDemandRegisterArenaDtor
+            nullptr,  // IsInitialized
+            &CrossShardCommitResponse::MergeImpl,
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+            ::google::protobuf::Message::GetDeleteImpl<CrossShardCommitResponse>(),
+            ::google::protobuf::Message::GetNewImpl<CrossShardCommitResponse>(),
+            ::google::protobuf::Message::GetClearImpl<CrossShardCommitResponse>(), &CrossShardCommitResponse::ByteSizeLong,
+                &CrossShardCommitResponse::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+            PROTOBUF_FIELD_OFFSET(CrossShardCommitResponse, _impl_._cached_size_),
+            false,
+        },
+        &CrossShardCommitResponse::kDescriptorMethods,
+        &descriptor_table_2pc_2eproto,
+        nullptr,  // tracker
+};
+const ::google::protobuf::MessageLite::ClassData* CrossShardCommitResponse::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<1, 2, 0, 46, 2> CrossShardCommitResponse::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    2, 8,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967292,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    2,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::twopc::CrossShardCommitResponse>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    // string message = 2;
+    {::_pbi::TcParser::FastUS1,
+     {18, 63, 0, PROTOBUF_FIELD_OFFSET(CrossShardCommitResponse, _impl_.message_)}},
+    // bool success = 1;
+    {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(CrossShardCommitResponse, _impl_.success_), 63>(),
+     {8, 63, 0, PROTOBUF_FIELD_OFFSET(CrossShardCommitResponse, _impl_.success_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // bool success = 1;
+    {PROTOBUF_FIELD_OFFSET(CrossShardCommitResponse, _impl_.success_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kBool)},
+    // string message = 2;
+    {PROTOBUF_FIELD_OFFSET(CrossShardCommitResponse, _impl_.message_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+  }},
+  // no aux_entries
+  {{
+    "\36\0\7\0\0\0\0\0"
+    "twopc.CrossShardCommitResponse"
+    "message"
+  }},
+};
+
+PROTOBUF_NOINLINE void CrossShardCommitResponse::Clear() {
+// @@protoc_insertion_point(message_clear_start:twopc.CrossShardCommitResponse)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  _impl_.message_.ClearToEmpty();
+  _impl_.success_ = false;
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* CrossShardCommitResponse::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const CrossShardCommitResponse& this_ = static_cast<const CrossShardCommitResponse&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* CrossShardCommitResponse::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const CrossShardCommitResponse& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:twopc.CrossShardCommitResponse)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          // bool success = 1;
+          if (this_._internal_success() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteBoolToArray(
+                1, this_._internal_success(), target);
+          }
+
+          // string message = 2;
+          if (!this_._internal_message().empty()) {
+            const std::string& _s = this_._internal_message();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "twopc.CrossShardCommitResponse.message");
+            target = stream->WriteStringMaybeAliased(2, _s, target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:twopc.CrossShardCommitResponse)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t CrossShardCommitResponse::ByteSizeLong(const MessageLite& base) {
+          const CrossShardCommitResponse& this_ = static_cast<const CrossShardCommitResponse&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t CrossShardCommitResponse::ByteSizeLong() const {
+          const CrossShardCommitResponse& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:twopc.CrossShardCommitResponse)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+          ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+           {
+            // string message = 2;
+            if (!this_._internal_message().empty()) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_message());
+            }
+            // bool success = 1;
+            if (this_._internal_success() != 0) {
+              total_size += 2;
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void CrossShardCommitResponse::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<CrossShardCommitResponse*>(&to_msg);
+  auto& from = static_cast<const CrossShardCommitResponse&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:twopc.CrossShardCommitResponse)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (!from._internal_message().empty()) {
+    _this->_internal_set_message(from._internal_message());
+  }
+  if (from._internal_success() != 0) {
+    _this->_impl_.success_ = from._impl_.success_;
+  }
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void CrossShardCommitResponse::CopyFrom(const CrossShardCommitResponse& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:twopc.CrossShardCommitResponse)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void CrossShardCommitResponse::InternalSwap(CrossShardCommitResponse* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.message_, &other->_impl_.message_, arena);
+        swap(_impl_.success_, other->_impl_.success_);
+}
+
+::google::protobuf::Metadata CrossShardCommitResponse::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
 }
 // @@protoc_insertion_point(namespace_scope)
 }  // namespace twopc

@@ -22,13 +22,14 @@
 namespace twopc {
 
 static const char* TwoPCService_method_names[] = {
-  "/twopc.TwoPCService/Ping",
   "/twopc.TwoPCService/ProcessTxnIntra",
   "/twopc.TwoPCService/IntraPrepare",
   "/twopc.TwoPCService/IntraAccept",
   "/twopc.TwoPCService/IntraDecide",
   "/twopc.TwoPCService/Connect",
   "/twopc.TwoPCService/Catchup",
+  "/twopc.TwoPCService/PrepareTxn",
+  "/twopc.TwoPCService/CommitTxn",
 };
 
 std::unique_ptr< TwoPCService::Stub> TwoPCService::NewStub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options) {
@@ -38,37 +39,15 @@ std::unique_ptr< TwoPCService::Stub> TwoPCService::NewStub(const std::shared_ptr
 }
 
 TwoPCService::Stub::Stub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options)
-  : channel_(channel), rpcmethod_Ping_(TwoPCService_method_names[0], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_ProcessTxnIntra_(TwoPCService_method_names[1], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_IntraPrepare_(TwoPCService_method_names[2], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_IntraAccept_(TwoPCService_method_names[3], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_IntraDecide_(TwoPCService_method_names[4], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_Connect_(TwoPCService_method_names[5], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_Catchup_(TwoPCService_method_names[6], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  : channel_(channel), rpcmethod_ProcessTxnIntra_(TwoPCService_method_names[0], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_IntraPrepare_(TwoPCService_method_names[1], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_IntraAccept_(TwoPCService_method_names[2], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_IntraDecide_(TwoPCService_method_names[3], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_Connect_(TwoPCService_method_names[4], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_Catchup_(TwoPCService_method_names[5], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_PrepareTxn_(TwoPCService_method_names[6], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_CommitTxn_(TwoPCService_method_names[7], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
   {}
-
-::grpc::Status TwoPCService::Stub::Ping(::grpc::ClientContext* context, const ::twopc::Empty& request, ::twopc::Empty* response) {
-  return ::grpc::internal::BlockingUnaryCall< ::twopc::Empty, ::twopc::Empty, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_Ping_, context, request, response);
-}
-
-void TwoPCService::Stub::async::Ping(::grpc::ClientContext* context, const ::twopc::Empty* request, ::twopc::Empty* response, std::function<void(::grpc::Status)> f) {
-  ::grpc::internal::CallbackUnaryCall< ::twopc::Empty, ::twopc::Empty, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_Ping_, context, request, response, std::move(f));
-}
-
-void TwoPCService::Stub::async::Ping(::grpc::ClientContext* context, const ::twopc::Empty* request, ::twopc::Empty* response, ::grpc::ClientUnaryReactor* reactor) {
-  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_Ping_, context, request, response, reactor);
-}
-
-::grpc::ClientAsyncResponseReader< ::twopc::Empty>* TwoPCService::Stub::PrepareAsyncPingRaw(::grpc::ClientContext* context, const ::twopc::Empty& request, ::grpc::CompletionQueue* cq) {
-  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::twopc::Empty, ::twopc::Empty, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_Ping_, context, request);
-}
-
-::grpc::ClientAsyncResponseReader< ::twopc::Empty>* TwoPCService::Stub::AsyncPingRaw(::grpc::ClientContext* context, const ::twopc::Empty& request, ::grpc::CompletionQueue* cq) {
-  auto* result =
-    this->PrepareAsyncPingRaw(context, request, cq);
-  result->StartCall();
-  return result;
-}
 
 ::grpc::Status TwoPCService::Stub::ProcessTxnIntra(::grpc::ClientContext* context, const ::twopc::IntraTxnRequest& request, ::twopc::IntraTxnResponse* response) {
   return ::grpc::internal::BlockingUnaryCall< ::twopc::IntraTxnRequest, ::twopc::IntraTxnResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_ProcessTxnIntra_, context, request, response);
@@ -208,19 +187,55 @@ void TwoPCService::Stub::async::Catchup(::grpc::ClientContext* context, const ::
   return result;
 }
 
+::grpc::Status TwoPCService::Stub::PrepareTxn(::grpc::ClientContext* context, const ::twopc::CrossShardPrepareRequest& request, ::twopc::CrossShardPrepareResponse* response) {
+  return ::grpc::internal::BlockingUnaryCall< ::twopc::CrossShardPrepareRequest, ::twopc::CrossShardPrepareResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_PrepareTxn_, context, request, response);
+}
+
+void TwoPCService::Stub::async::PrepareTxn(::grpc::ClientContext* context, const ::twopc::CrossShardPrepareRequest* request, ::twopc::CrossShardPrepareResponse* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::twopc::CrossShardPrepareRequest, ::twopc::CrossShardPrepareResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_PrepareTxn_, context, request, response, std::move(f));
+}
+
+void TwoPCService::Stub::async::PrepareTxn(::grpc::ClientContext* context, const ::twopc::CrossShardPrepareRequest* request, ::twopc::CrossShardPrepareResponse* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_PrepareTxn_, context, request, response, reactor);
+}
+
+::grpc::ClientAsyncResponseReader< ::twopc::CrossShardPrepareResponse>* TwoPCService::Stub::PrepareAsyncPrepareTxnRaw(::grpc::ClientContext* context, const ::twopc::CrossShardPrepareRequest& request, ::grpc::CompletionQueue* cq) {
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::twopc::CrossShardPrepareResponse, ::twopc::CrossShardPrepareRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_PrepareTxn_, context, request);
+}
+
+::grpc::ClientAsyncResponseReader< ::twopc::CrossShardPrepareResponse>* TwoPCService::Stub::AsyncPrepareTxnRaw(::grpc::ClientContext* context, const ::twopc::CrossShardPrepareRequest& request, ::grpc::CompletionQueue* cq) {
+  auto* result =
+    this->PrepareAsyncPrepareTxnRaw(context, request, cq);
+  result->StartCall();
+  return result;
+}
+
+::grpc::Status TwoPCService::Stub::CommitTxn(::grpc::ClientContext* context, const ::twopc::CrossShardCommitRequest& request, ::twopc::CrossShardCommitResponse* response) {
+  return ::grpc::internal::BlockingUnaryCall< ::twopc::CrossShardCommitRequest, ::twopc::CrossShardCommitResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_CommitTxn_, context, request, response);
+}
+
+void TwoPCService::Stub::async::CommitTxn(::grpc::ClientContext* context, const ::twopc::CrossShardCommitRequest* request, ::twopc::CrossShardCommitResponse* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::twopc::CrossShardCommitRequest, ::twopc::CrossShardCommitResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_CommitTxn_, context, request, response, std::move(f));
+}
+
+void TwoPCService::Stub::async::CommitTxn(::grpc::ClientContext* context, const ::twopc::CrossShardCommitRequest* request, ::twopc::CrossShardCommitResponse* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_CommitTxn_, context, request, response, reactor);
+}
+
+::grpc::ClientAsyncResponseReader< ::twopc::CrossShardCommitResponse>* TwoPCService::Stub::PrepareAsyncCommitTxnRaw(::grpc::ClientContext* context, const ::twopc::CrossShardCommitRequest& request, ::grpc::CompletionQueue* cq) {
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::twopc::CrossShardCommitResponse, ::twopc::CrossShardCommitRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_CommitTxn_, context, request);
+}
+
+::grpc::ClientAsyncResponseReader< ::twopc::CrossShardCommitResponse>* TwoPCService::Stub::AsyncCommitTxnRaw(::grpc::ClientContext* context, const ::twopc::CrossShardCommitRequest& request, ::grpc::CompletionQueue* cq) {
+  auto* result =
+    this->PrepareAsyncCommitTxnRaw(context, request, cq);
+  result->StartCall();
+  return result;
+}
+
 TwoPCService::Service::Service() {
   AddMethod(new ::grpc::internal::RpcServiceMethod(
       TwoPCService_method_names[0],
-      ::grpc::internal::RpcMethod::NORMAL_RPC,
-      new ::grpc::internal::RpcMethodHandler< TwoPCService::Service, ::twopc::Empty, ::twopc::Empty, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
-          [](TwoPCService::Service* service,
-             ::grpc::ServerContext* ctx,
-             const ::twopc::Empty* req,
-             ::twopc::Empty* resp) {
-               return service->Ping(ctx, req, resp);
-             }, this)));
-  AddMethod(new ::grpc::internal::RpcServiceMethod(
-      TwoPCService_method_names[1],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
       new ::grpc::internal::RpcMethodHandler< TwoPCService::Service, ::twopc::IntraTxnRequest, ::twopc::IntraTxnResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](TwoPCService::Service* service,
@@ -230,7 +245,7 @@ TwoPCService::Service::Service() {
                return service->ProcessTxnIntra(ctx, req, resp);
              }, this)));
   AddMethod(new ::grpc::internal::RpcServiceMethod(
-      TwoPCService_method_names[2],
+      TwoPCService_method_names[1],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
       new ::grpc::internal::RpcMethodHandler< TwoPCService::Service, ::twopc::IntraPrepareRequest, ::twopc::IntraPrepareResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](TwoPCService::Service* service,
@@ -240,7 +255,7 @@ TwoPCService::Service::Service() {
                return service->IntraPrepare(ctx, req, resp);
              }, this)));
   AddMethod(new ::grpc::internal::RpcServiceMethod(
-      TwoPCService_method_names[3],
+      TwoPCService_method_names[2],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
       new ::grpc::internal::RpcMethodHandler< TwoPCService::Service, ::twopc::IntraAcceptRequest, ::twopc::IntraAcceptResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](TwoPCService::Service* service,
@@ -250,7 +265,7 @@ TwoPCService::Service::Service() {
                return service->IntraAccept(ctx, req, resp);
              }, this)));
   AddMethod(new ::grpc::internal::RpcServiceMethod(
-      TwoPCService_method_names[4],
+      TwoPCService_method_names[3],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
       new ::grpc::internal::RpcMethodHandler< TwoPCService::Service, ::twopc::IntraDecideRequest, ::twopc::IntraDecideResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](TwoPCService::Service* service,
@@ -260,7 +275,7 @@ TwoPCService::Service::Service() {
                return service->IntraDecide(ctx, req, resp);
              }, this)));
   AddMethod(new ::grpc::internal::RpcServiceMethod(
-      TwoPCService_method_names[5],
+      TwoPCService_method_names[4],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
       new ::grpc::internal::RpcMethodHandler< TwoPCService::Service, ::twopc::ConnectRequest, ::twopc::ConnectResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](TwoPCService::Service* service,
@@ -270,7 +285,7 @@ TwoPCService::Service::Service() {
                return service->Connect(ctx, req, resp);
              }, this)));
   AddMethod(new ::grpc::internal::RpcServiceMethod(
-      TwoPCService_method_names[6],
+      TwoPCService_method_names[5],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
       new ::grpc::internal::RpcMethodHandler< TwoPCService::Service, ::twopc::CatchupRequest, ::twopc::CatchupResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](TwoPCService::Service* service,
@@ -279,16 +294,29 @@ TwoPCService::Service::Service() {
              ::twopc::CatchupResponse* resp) {
                return service->Catchup(ctx, req, resp);
              }, this)));
+  AddMethod(new ::grpc::internal::RpcServiceMethod(
+      TwoPCService_method_names[6],
+      ::grpc::internal::RpcMethod::NORMAL_RPC,
+      new ::grpc::internal::RpcMethodHandler< TwoPCService::Service, ::twopc::CrossShardPrepareRequest, ::twopc::CrossShardPrepareResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
+          [](TwoPCService::Service* service,
+             ::grpc::ServerContext* ctx,
+             const ::twopc::CrossShardPrepareRequest* req,
+             ::twopc::CrossShardPrepareResponse* resp) {
+               return service->PrepareTxn(ctx, req, resp);
+             }, this)));
+  AddMethod(new ::grpc::internal::RpcServiceMethod(
+      TwoPCService_method_names[7],
+      ::grpc::internal::RpcMethod::NORMAL_RPC,
+      new ::grpc::internal::RpcMethodHandler< TwoPCService::Service, ::twopc::CrossShardCommitRequest, ::twopc::CrossShardCommitResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
+          [](TwoPCService::Service* service,
+             ::grpc::ServerContext* ctx,
+             const ::twopc::CrossShardCommitRequest* req,
+             ::twopc::CrossShardCommitResponse* resp) {
+               return service->CommitTxn(ctx, req, resp);
+             }, this)));
 }
 
 TwoPCService::Service::~Service() {
-}
-
-::grpc::Status TwoPCService::Service::Ping(::grpc::ServerContext* context, const ::twopc::Empty* request, ::twopc::Empty* response) {
-  (void) context;
-  (void) request;
-  (void) response;
-  return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
 }
 
 ::grpc::Status TwoPCService::Service::ProcessTxnIntra(::grpc::ServerContext* context, const ::twopc::IntraTxnRequest* request, ::twopc::IntraTxnResponse* response) {
@@ -327,6 +355,20 @@ TwoPCService::Service::~Service() {
 }
 
 ::grpc::Status TwoPCService::Service::Catchup(::grpc::ServerContext* context, const ::twopc::CatchupRequest* request, ::twopc::CatchupResponse* response) {
+  (void) context;
+  (void) request;
+  (void) response;
+  return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+}
+
+::grpc::Status TwoPCService::Service::PrepareTxn(::grpc::ServerContext* context, const ::twopc::CrossShardPrepareRequest* request, ::twopc::CrossShardPrepareResponse* response) {
+  (void) context;
+  (void) request;
+  (void) response;
+  return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+}
+
+::grpc::Status TwoPCService::Service::CommitTxn(::grpc::ServerContext* context, const ::twopc::CrossShardCommitRequest* request, ::twopc::CrossShardCommitResponse* response) {
   (void) context;
   (void) request;
   (void) response;

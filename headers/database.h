@@ -33,7 +33,7 @@ struct Transaction{
 
 class Database {
 public:
-    Database(std::shared_ptr<mongocxx::pool> pool, const std::string& db_name, int cluster_id, int server_id, int num_clusters, int servers_per_cluster);
+    Database(std::shared_ptr<mongocxx::pool> pool, const std::string& db_name, int cluster_id, int server_id, int num_clusters, int servers_per_cluster, bool init_mappings);
 
     std::list<Transaction> transactionBlocks;
 

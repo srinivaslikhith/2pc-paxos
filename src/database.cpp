@@ -22,20 +22,19 @@ Transaction::Transaction(const std::string& sender_name, const std::string& rece
 
 
 
-
 Database::Database(std::shared_ptr<mongocxx::pool> pool,
-                  const std::string& db_name,
-                  int cluster_id,
-                  int server_id,
-                  int num_clusters,
-                  int servers_per_cluster)
-    : pool_(pool)
-    , db_name_(db_name)
-    , cluster_id_(cluster_id)
-    , server_id_(server_id)
-    , num_clusters_(num_clusters)
-    , servers_per_cluster_(servers_per_cluster)
-{
+                        const std::string& db_name,
+                        int cluster_id,
+                        int server_id,
+                        int num_clusters,
+                        int servers_per_cluster,
+                        bool init_mappings) 
+    : pool_(pool),
+      db_name_(db_name),
+      cluster_id_(cluster_id),
+      server_id_(server_id),
+      num_clusters_(num_clusters),
+      servers_per_cluster_(servers_per_cluster) {
     collection_name_ = "S" + std::to_string(server_id) + "C" + std::to_string(cluster_id);
     std::cout << "Initializing database for Server S" << server_id
               << " in Cluster C" << cluster_id
@@ -44,20 +43,14 @@ Database::Database(std::shared_ptr<mongocxx::pool> pool,
     createDatabaseIfNotExists();
     createCollectionIfNotExists();
 
-    auto client = pool_->acquire();
-    auto collection = (*client)[db_name_]["client_shard_mapping"];
-    auto count = collection.count_documents({});
-
-    if (count == 0) {
-        std::cout << "No shard mapping found in MongoDB. Initializing new mapping..." << std::endl;
+    if (init_mappings) {
+        std::cout << "Initializing shard mappings on the first server..." << std::endl;
         initClientShardMapping();
         persistClientShardMapping();
-        // Initialize server port mapping after client shard mapping
         initServerPortMapping();
     } else {
-        std::cout << "Found existing shard mapping in MongoDB. Loading..." << std::endl;
+        std::cout << "Loading existing mappings..." << std::endl;
         loadClientShardMapping();
-        // Load existing server port mapping
         loadServerPortMapping();
     }
 }
@@ -351,33 +344,35 @@ void Database::updateBalances(const std::string& sender_id, const std::string& r
     auto collection = (*client)[db_name_][collection_name_];
 
     try {
-        // Get sender's balance
-        auto filter_sender = make_document(kvp("id", std::stoi(sender_id)));
-        auto sender_doc = collection.find_one(filter_sender.view());
+        // Handle either sender or receiver or both
+        if (!sender_id.empty()) {
+            auto filter_sender = make_document(kvp("id", std::stoi(sender_id)));
+            auto sender_doc = collection.find_one(filter_sender.view());
+            
+            if (sender_doc) {
+                int sender_balance = (*sender_doc)["balance"].get_int32();
+                auto update_sender = make_document(
+                    kvp("$set", make_document(
+                        kvp("balance", sender_balance - amount)
+                    ))
+                );
+                collection.update_one(filter_sender.view(), update_sender.view());
+            }
+        }
 
-        // Get receiver's balance
-        auto filter_receiver = make_document(kvp("id", std::stoi(receiver_id)));
-        auto receiver_doc = collection.find_one(filter_receiver.view());
-
-        if (sender_doc && receiver_doc) {
-            int sender_balance = (*sender_doc)["balance"].get_int32();
-            int receiver_balance = (*receiver_doc)["balance"].get_int32();
-
-            // Update sender
-            auto update_sender = make_document(
-                kvp("$set", make_document(
-                    kvp("balance", sender_balance - amount)
-                ))
-            );
-            collection.update_one(filter_sender.view(), update_sender.view());
-
-            // Update receiver
-            auto update_receiver = make_document(
-                kvp("$set", make_document(
-                    kvp("balance", receiver_balance + amount)
-                ))
-            );
-            collection.update_one(filter_receiver.view(), update_receiver.view());
+        if (!receiver_id.empty()) {
+            auto filter_receiver = make_document(kvp("id", std::stoi(receiver_id)));
+            auto receiver_doc = collection.find_one(filter_receiver.view());
+            
+            if (receiver_doc) {
+                int receiver_balance = (*receiver_doc)["balance"].get_int32();
+                auto update_receiver = make_document(
+                    kvp("$set", make_document(
+                        kvp("balance", receiver_balance + amount)
+                    ))
+                );
+                collection.update_one(filter_receiver.view(), update_receiver.view());
+            }
         }
     } catch (const std::exception& e) {
         throw std::runtime_error("Error updating balances: " + std::string(e.what()));

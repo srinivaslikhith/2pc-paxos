@@ -9,6 +9,7 @@
 #include <memory>
 #include <map>
 #include <set>
+#include <future>
 #include <mongocxx/instance.hpp>
 #include <mongocxx/client.hpp>
 #include <mongocxx/uri.hpp>

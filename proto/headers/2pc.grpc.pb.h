@@ -36,15 +36,7 @@ class TwoPCService final {
   class StubInterface {
    public:
     virtual ~StubInterface() {}
-    // We'll add actual RPC methods here later
-    // For now, keeping it empty to test basic setup
-    virtual ::grpc::Status Ping(::grpc::ClientContext* context, const ::twopc::Empty& request, ::twopc::Empty* response) = 0;
-    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::twopc::Empty>> AsyncPing(::grpc::ClientContext* context, const ::twopc::Empty& request, ::grpc::CompletionQueue* cq) {
-      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::twopc::Empty>>(AsyncPingRaw(context, request, cq));
-    }
-    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::twopc::Empty>> PrepareAsyncPing(::grpc::ClientContext* context, const ::twopc::Empty& request, ::grpc::CompletionQueue* cq) {
-      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::twopc::Empty>>(PrepareAsyncPingRaw(context, request, cq));
-    }
+    // intra shard
     virtual ::grpc::Status ProcessTxnIntra(::grpc::ClientContext* context, const ::twopc::IntraTxnRequest& request, ::twopc::IntraTxnResponse* response) = 0;
     std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::twopc::IntraTxnResponse>> AsyncProcessTxnIntra(::grpc::ClientContext* context, const ::twopc::IntraTxnRequest& request, ::grpc::CompletionQueue* cq) {
       return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::twopc::IntraTxnResponse>>(AsyncProcessTxnIntraRaw(context, request, cq));
@@ -87,13 +79,25 @@ class TwoPCService final {
     std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::twopc::CatchupResponse>> PrepareAsyncCatchup(::grpc::ClientContext* context, const ::twopc::CatchupRequest& request, ::grpc::CompletionQueue* cq) {
       return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::twopc::CatchupResponse>>(PrepareAsyncCatchupRaw(context, request, cq));
     }
+    // cross shard
+    virtual ::grpc::Status PrepareTxn(::grpc::ClientContext* context, const ::twopc::CrossShardPrepareRequest& request, ::twopc::CrossShardPrepareResponse* response) = 0;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::twopc::CrossShardPrepareResponse>> AsyncPrepareTxn(::grpc::ClientContext* context, const ::twopc::CrossShardPrepareRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::twopc::CrossShardPrepareResponse>>(AsyncPrepareTxnRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::twopc::CrossShardPrepareResponse>> PrepareAsyncPrepareTxn(::grpc::ClientContext* context, const ::twopc::CrossShardPrepareRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::twopc::CrossShardPrepareResponse>>(PrepareAsyncPrepareTxnRaw(context, request, cq));
+    }
+    virtual ::grpc::Status CommitTxn(::grpc::ClientContext* context, const ::twopc::CrossShardCommitRequest& request, ::twopc::CrossShardCommitResponse* response) = 0;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::twopc::CrossShardCommitResponse>> AsyncCommitTxn(::grpc::ClientContext* context, const ::twopc::CrossShardCommitRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::twopc::CrossShardCommitResponse>>(AsyncCommitTxnRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::twopc::CrossShardCommitResponse>> PrepareAsyncCommitTxn(::grpc::ClientContext* context, const ::twopc::CrossShardCommitRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::twopc::CrossShardCommitResponse>>(PrepareAsyncCommitTxnRaw(context, request, cq));
+    }
     class async_interface {
      public:
       virtual ~async_interface() {}
-      // We'll add actual RPC methods here later
-      // For now, keeping it empty to test basic setup
-      virtual void Ping(::grpc::ClientContext* context, const ::twopc::Empty* request, ::twopc::Empty* response, std::function<void(::grpc::Status)>) = 0;
-      virtual void Ping(::grpc::ClientContext* context, const ::twopc::Empty* request, ::twopc::Empty* response, ::grpc::ClientUnaryReactor* reactor) = 0;
+      // intra shard
       virtual void ProcessTxnIntra(::grpc::ClientContext* context, const ::twopc::IntraTxnRequest* request, ::twopc::IntraTxnResponse* response, std::function<void(::grpc::Status)>) = 0;
       virtual void ProcessTxnIntra(::grpc::ClientContext* context, const ::twopc::IntraTxnRequest* request, ::twopc::IntraTxnResponse* response, ::grpc::ClientUnaryReactor* reactor) = 0;
       virtual void IntraPrepare(::grpc::ClientContext* context, const ::twopc::IntraPrepareRequest* request, ::twopc::IntraPrepareResponse* response, std::function<void(::grpc::Status)>) = 0;
@@ -106,13 +110,16 @@ class TwoPCService final {
       virtual void Connect(::grpc::ClientContext* context, const ::twopc::ConnectRequest* request, ::twopc::ConnectResponse* response, ::grpc::ClientUnaryReactor* reactor) = 0;
       virtual void Catchup(::grpc::ClientContext* context, const ::twopc::CatchupRequest* request, ::twopc::CatchupResponse* response, std::function<void(::grpc::Status)>) = 0;
       virtual void Catchup(::grpc::ClientContext* context, const ::twopc::CatchupRequest* request, ::twopc::CatchupResponse* response, ::grpc::ClientUnaryReactor* reactor) = 0;
+      // cross shard
+      virtual void PrepareTxn(::grpc::ClientContext* context, const ::twopc::CrossShardPrepareRequest* request, ::twopc::CrossShardPrepareResponse* response, std::function<void(::grpc::Status)>) = 0;
+      virtual void PrepareTxn(::grpc::ClientContext* context, const ::twopc::CrossShardPrepareRequest* request, ::twopc::CrossShardPrepareResponse* response, ::grpc::ClientUnaryReactor* reactor) = 0;
+      virtual void CommitTxn(::grpc::ClientContext* context, const ::twopc::CrossShardCommitRequest* request, ::twopc::CrossShardCommitResponse* response, std::function<void(::grpc::Status)>) = 0;
+      virtual void CommitTxn(::grpc::ClientContext* context, const ::twopc::CrossShardCommitRequest* request, ::twopc::CrossShardCommitResponse* response, ::grpc::ClientUnaryReactor* reactor) = 0;
     };
     typedef class async_interface experimental_async_interface;
     virtual class async_interface* async() { return nullptr; }
     class async_interface* experimental_async() { return async(); }
    private:
-    virtual ::grpc::ClientAsyncResponseReaderInterface< ::twopc::Empty>* AsyncPingRaw(::grpc::ClientContext* context, const ::twopc::Empty& request, ::grpc::CompletionQueue* cq) = 0;
-    virtual ::grpc::ClientAsyncResponseReaderInterface< ::twopc::Empty>* PrepareAsyncPingRaw(::grpc::ClientContext* context, const ::twopc::Empty& request, ::grpc::CompletionQueue* cq) = 0;
     virtual ::grpc::ClientAsyncResponseReaderInterface< ::twopc::IntraTxnResponse>* AsyncProcessTxnIntraRaw(::grpc::ClientContext* context, const ::twopc::IntraTxnRequest& request, ::grpc::CompletionQueue* cq) = 0;
     virtual ::grpc::ClientAsyncResponseReaderInterface< ::twopc::IntraTxnResponse>* PrepareAsyncProcessTxnIntraRaw(::grpc::ClientContext* context, const ::twopc::IntraTxnRequest& request, ::grpc::CompletionQueue* cq) = 0;
     virtual ::grpc::ClientAsyncResponseReaderInterface< ::twopc::IntraPrepareResponse>* AsyncIntraPrepareRaw(::grpc::ClientContext* context, const ::twopc::IntraPrepareRequest& request, ::grpc::CompletionQueue* cq) = 0;
@@ -125,17 +132,14 @@ class TwoPCService final {
     virtual ::grpc::ClientAsyncResponseReaderInterface< ::twopc::ConnectResponse>* PrepareAsyncConnectRaw(::grpc::ClientContext* context, const ::twopc::ConnectRequest& request, ::grpc::CompletionQueue* cq) = 0;
     virtual ::grpc::ClientAsyncResponseReaderInterface< ::twopc::CatchupResponse>* AsyncCatchupRaw(::grpc::ClientContext* context, const ::twopc::CatchupRequest& request, ::grpc::CompletionQueue* cq) = 0;
     virtual ::grpc::ClientAsyncResponseReaderInterface< ::twopc::CatchupResponse>* PrepareAsyncCatchupRaw(::grpc::ClientContext* context, const ::twopc::CatchupRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::twopc::CrossShardPrepareResponse>* AsyncPrepareTxnRaw(::grpc::ClientContext* context, const ::twopc::CrossShardPrepareRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::twopc::CrossShardPrepareResponse>* PrepareAsyncPrepareTxnRaw(::grpc::ClientContext* context, const ::twopc::CrossShardPrepareRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::twopc::CrossShardCommitResponse>* AsyncCommitTxnRaw(::grpc::ClientContext* context, const ::twopc::CrossShardCommitRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::twopc::CrossShardCommitResponse>* PrepareAsyncCommitTxnRaw(::grpc::ClientContext* context, const ::twopc::CrossShardCommitRequest& request, ::grpc::CompletionQueue* cq) = 0;
   };
   class Stub final : public StubInterface {
    public:
     Stub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options = ::grpc::StubOptions());
-    ::grpc::Status Ping(::grpc::ClientContext* context, const ::twopc::Empty& request, ::twopc::Empty* response) override;
-    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::twopc::Empty>> AsyncPing(::grpc::ClientContext* context, const ::twopc::Empty& request, ::grpc::CompletionQueue* cq) {
-      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::twopc::Empty>>(AsyncPingRaw(context, request, cq));
-    }
-    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::twopc::Empty>> PrepareAsyncPing(::grpc::ClientContext* context, const ::twopc::Empty& request, ::grpc::CompletionQueue* cq) {
-      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::twopc::Empty>>(PrepareAsyncPingRaw(context, request, cq));
-    }
     ::grpc::Status ProcessTxnIntra(::grpc::ClientContext* context, const ::twopc::IntraTxnRequest& request, ::twopc::IntraTxnResponse* response) override;
     std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::twopc::IntraTxnResponse>> AsyncProcessTxnIntra(::grpc::ClientContext* context, const ::twopc::IntraTxnRequest& request, ::grpc::CompletionQueue* cq) {
       return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::twopc::IntraTxnResponse>>(AsyncProcessTxnIntraRaw(context, request, cq));
@@ -178,11 +182,23 @@ class TwoPCService final {
     std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::twopc::CatchupResponse>> PrepareAsyncCatchup(::grpc::ClientContext* context, const ::twopc::CatchupRequest& request, ::grpc::CompletionQueue* cq) {
       return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::twopc::CatchupResponse>>(PrepareAsyncCatchupRaw(context, request, cq));
     }
+    ::grpc::Status PrepareTxn(::grpc::ClientContext* context, const ::twopc::CrossShardPrepareRequest& request, ::twopc::CrossShardPrepareResponse* response) override;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::twopc::CrossShardPrepareResponse>> AsyncPrepareTxn(::grpc::ClientContext* context, const ::twopc::CrossShardPrepareRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::twopc::CrossShardPrepareResponse>>(AsyncPrepareTxnRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::twopc::CrossShardPrepareResponse>> PrepareAsyncPrepareTxn(::grpc::ClientContext* context, const ::twopc::CrossShardPrepareRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::twopc::CrossShardPrepareResponse>>(PrepareAsyncPrepareTxnRaw(context, request, cq));
+    }
+    ::grpc::Status CommitTxn(::grpc::ClientContext* context, const ::twopc::CrossShardCommitRequest& request, ::twopc::CrossShardCommitResponse* response) override;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::twopc::CrossShardCommitResponse>> AsyncCommitTxn(::grpc::ClientContext* context, const ::twopc::CrossShardCommitRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::twopc::CrossShardCommitResponse>>(AsyncCommitTxnRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::twopc::CrossShardCommitResponse>> PrepareAsyncCommitTxn(::grpc::ClientContext* context, const ::twopc::CrossShardCommitRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::twopc::CrossShardCommitResponse>>(PrepareAsyncCommitTxnRaw(context, request, cq));
+    }
     class async final :
       public StubInterface::async_interface {
      public:
-      void Ping(::grpc::ClientContext* context, const ::twopc::Empty* request, ::twopc::Empty* response, std::function<void(::grpc::Status)>) override;
-      void Ping(::grpc::ClientContext* context, const ::twopc::Empty* request, ::twopc::Empty* response, ::grpc::ClientUnaryReactor* reactor) override;
       void ProcessTxnIntra(::grpc::ClientContext* context, const ::twopc::IntraTxnRequest* request, ::twopc::IntraTxnResponse* response, std::function<void(::grpc::Status)>) override;
       void ProcessTxnIntra(::grpc::ClientContext* context, const ::twopc::IntraTxnRequest* request, ::twopc::IntraTxnResponse* response, ::grpc::ClientUnaryReactor* reactor) override;
       void IntraPrepare(::grpc::ClientContext* context, const ::twopc::IntraPrepareRequest* request, ::twopc::IntraPrepareResponse* response, std::function<void(::grpc::Status)>) override;
@@ -195,6 +211,10 @@ class TwoPCService final {
       void Connect(::grpc::ClientContext* context, const ::twopc::ConnectRequest* request, ::twopc::ConnectResponse* response, ::grpc::ClientUnaryReactor* reactor) override;
       void Catchup(::grpc::ClientContext* context, const ::twopc::CatchupRequest* request, ::twopc::CatchupResponse* response, std::function<void(::grpc::Status)>) override;
       void Catchup(::grpc::ClientContext* context, const ::twopc::CatchupRequest* request, ::twopc::CatchupResponse* response, ::grpc::ClientUnaryReactor* reactor) override;
+      void PrepareTxn(::grpc::ClientContext* context, const ::twopc::CrossShardPrepareRequest* request, ::twopc::CrossShardPrepareResponse* response, std::function<void(::grpc::Status)>) override;
+      void PrepareTxn(::grpc::ClientContext* context, const ::twopc::CrossShardPrepareRequest* request, ::twopc::CrossShardPrepareResponse* response, ::grpc::ClientUnaryReactor* reactor) override;
+      void CommitTxn(::grpc::ClientContext* context, const ::twopc::CrossShardCommitRequest* request, ::twopc::CrossShardCommitResponse* response, std::function<void(::grpc::Status)>) override;
+      void CommitTxn(::grpc::ClientContext* context, const ::twopc::CrossShardCommitRequest* request, ::twopc::CrossShardCommitResponse* response, ::grpc::ClientUnaryReactor* reactor) override;
      private:
       friend class Stub;
       explicit async(Stub* stub): stub_(stub) { }
@@ -206,8 +226,6 @@ class TwoPCService final {
    private:
     std::shared_ptr< ::grpc::ChannelInterface> channel_;
     class async async_stub_{this};
-    ::grpc::ClientAsyncResponseReader< ::twopc::Empty>* AsyncPingRaw(::grpc::ClientContext* context, const ::twopc::Empty& request, ::grpc::CompletionQueue* cq) override;
-    ::grpc::ClientAsyncResponseReader< ::twopc::Empty>* PrepareAsyncPingRaw(::grpc::ClientContext* context, const ::twopc::Empty& request, ::grpc::CompletionQueue* cq) override;
     ::grpc::ClientAsyncResponseReader< ::twopc::IntraTxnResponse>* AsyncProcessTxnIntraRaw(::grpc::ClientContext* context, const ::twopc::IntraTxnRequest& request, ::grpc::CompletionQueue* cq) override;
     ::grpc::ClientAsyncResponseReader< ::twopc::IntraTxnResponse>* PrepareAsyncProcessTxnIntraRaw(::grpc::ClientContext* context, const ::twopc::IntraTxnRequest& request, ::grpc::CompletionQueue* cq) override;
     ::grpc::ClientAsyncResponseReader< ::twopc::IntraPrepareResponse>* AsyncIntraPrepareRaw(::grpc::ClientContext* context, const ::twopc::IntraPrepareRequest& request, ::grpc::CompletionQueue* cq) override;
@@ -220,13 +238,18 @@ class TwoPCService final {
     ::grpc::ClientAsyncResponseReader< ::twopc::ConnectResponse>* PrepareAsyncConnectRaw(::grpc::ClientContext* context, const ::twopc::ConnectRequest& request, ::grpc::CompletionQueue* cq) override;
     ::grpc::ClientAsyncResponseReader< ::twopc::CatchupResponse>* AsyncCatchupRaw(::grpc::ClientContext* context, const ::twopc::CatchupRequest& request, ::grpc::CompletionQueue* cq) override;
     ::grpc::ClientAsyncResponseReader< ::twopc::CatchupResponse>* PrepareAsyncCatchupRaw(::grpc::ClientContext* context, const ::twopc::CatchupRequest& request, ::grpc::CompletionQueue* cq) override;
-    const ::grpc::internal::RpcMethod rpcmethod_Ping_;
+    ::grpc::ClientAsyncResponseReader< ::twopc::CrossShardPrepareResponse>* AsyncPrepareTxnRaw(::grpc::ClientContext* context, const ::twopc::CrossShardPrepareRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::twopc::CrossShardPrepareResponse>* PrepareAsyncPrepareTxnRaw(::grpc::ClientContext* context, const ::twopc::CrossShardPrepareRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::twopc::CrossShardCommitResponse>* AsyncCommitTxnRaw(::grpc::ClientContext* context, const ::twopc::CrossShardCommitRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::twopc::CrossShardCommitResponse>* PrepareAsyncCommitTxnRaw(::grpc::ClientContext* context, const ::twopc::CrossShardCommitRequest& request, ::grpc::CompletionQueue* cq) override;
     const ::grpc::internal::RpcMethod rpcmethod_ProcessTxnIntra_;
     const ::grpc::internal::RpcMethod rpcmethod_IntraPrepare_;
     const ::grpc::internal::RpcMethod rpcmethod_IntraAccept_;
     const ::grpc::internal::RpcMethod rpcmethod_IntraDecide_;
     const ::grpc::internal::RpcMethod rpcmethod_Connect_;
     const ::grpc::internal::RpcMethod rpcmethod_Catchup_;
+    const ::grpc::internal::RpcMethod rpcmethod_PrepareTxn_;
+    const ::grpc::internal::RpcMethod rpcmethod_CommitTxn_;
   };
   static std::unique_ptr<Stub> NewStub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options = ::grpc::StubOptions());
 
@@ -234,35 +257,16 @@ class TwoPCService final {
    public:
     Service();
     virtual ~Service();
-    // We'll add actual RPC methods here later
-    // For now, keeping it empty to test basic setup
-    virtual ::grpc::Status Ping(::grpc::ServerContext* context, const ::twopc::Empty* request, ::twopc::Empty* response);
+    // intra shard
     virtual ::grpc::Status ProcessTxnIntra(::grpc::ServerContext* context, const ::twopc::IntraTxnRequest* request, ::twopc::IntraTxnResponse* response);
     virtual ::grpc::Status IntraPrepare(::grpc::ServerContext* context, const ::twopc::IntraPrepareRequest* request, ::twopc::IntraPrepareResponse* response);
     virtual ::grpc::Status IntraAccept(::grpc::ServerContext* context, const ::twopc::IntraAcceptRequest* request, ::twopc::IntraAcceptResponse* response);
     virtual ::grpc::Status IntraDecide(::grpc::ServerContext* context, const ::twopc::IntraDecideRequest* request, ::twopc::IntraDecideResponse* response);
     virtual ::grpc::Status Connect(::grpc::ServerContext* context, const ::twopc::ConnectRequest* request, ::twopc::ConnectResponse* response);
     virtual ::grpc::Status Catchup(::grpc::ServerContext* context, const ::twopc::CatchupRequest* request, ::twopc::CatchupResponse* response);
-  };
-  template <class BaseClass>
-  class WithAsyncMethod_Ping : public BaseClass {
-   private:
-    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
-   public:
-    WithAsyncMethod_Ping() {
-      ::grpc::Service::MarkMethodAsync(0);
-    }
-    ~WithAsyncMethod_Ping() override {
-      BaseClassMustBeDerivedFromService(this);
-    }
-    // disable synchronous version of this method
-    ::grpc::Status Ping(::grpc::ServerContext* /*context*/, const ::twopc::Empty* /*request*/, ::twopc::Empty* /*response*/) override {
-      abort();
-      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
-    }
-    void RequestPing(::grpc::ServerContext* context, ::twopc::Empty* request, ::grpc::ServerAsyncResponseWriter< ::twopc::Empty>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
-      ::grpc::Service::RequestAsyncUnary(0, context, request, response, new_call_cq, notification_cq, tag);
-    }
+    // cross shard
+    virtual ::grpc::Status PrepareTxn(::grpc::ServerContext* context, const ::twopc::CrossShardPrepareRequest* request, ::twopc::CrossShardPrepareResponse* response);
+    virtual ::grpc::Status CommitTxn(::grpc::ServerContext* context, const ::twopc::CrossShardCommitRequest* request, ::twopc::CrossShardCommitResponse* response);
   };
   template <class BaseClass>
   class WithAsyncMethod_ProcessTxnIntra : public BaseClass {
@@ -270,7 +274,7 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithAsyncMethod_ProcessTxnIntra() {
-      ::grpc::Service::MarkMethodAsync(1);
+      ::grpc::Service::MarkMethodAsync(0);
     }
     ~WithAsyncMethod_ProcessTxnIntra() override {
       BaseClassMustBeDerivedFromService(this);
@@ -281,7 +285,7 @@ class TwoPCService final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     void RequestProcessTxnIntra(::grpc::ServerContext* context, ::twopc::IntraTxnRequest* request, ::grpc::ServerAsyncResponseWriter< ::twopc::IntraTxnResponse>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
-      ::grpc::Service::RequestAsyncUnary(1, context, request, response, new_call_cq, notification_cq, tag);
+      ::grpc::Service::RequestAsyncUnary(0, context, request, response, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
@@ -290,7 +294,7 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithAsyncMethod_IntraPrepare() {
-      ::grpc::Service::MarkMethodAsync(2);
+      ::grpc::Service::MarkMethodAsync(1);
     }
     ~WithAsyncMethod_IntraPrepare() override {
       BaseClassMustBeDerivedFromService(this);
@@ -301,7 +305,7 @@ class TwoPCService final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     void RequestIntraPrepare(::grpc::ServerContext* context, ::twopc::IntraPrepareRequest* request, ::grpc::ServerAsyncResponseWriter< ::twopc::IntraPrepareResponse>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
-      ::grpc::Service::RequestAsyncUnary(2, context, request, response, new_call_cq, notification_cq, tag);
+      ::grpc::Service::RequestAsyncUnary(1, context, request, response, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
@@ -310,7 +314,7 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithAsyncMethod_IntraAccept() {
-      ::grpc::Service::MarkMethodAsync(3);
+      ::grpc::Service::MarkMethodAsync(2);
     }
     ~WithAsyncMethod_IntraAccept() override {
       BaseClassMustBeDerivedFromService(this);
@@ -321,7 +325,7 @@ class TwoPCService final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     void RequestIntraAccept(::grpc::ServerContext* context, ::twopc::IntraAcceptRequest* request, ::grpc::ServerAsyncResponseWriter< ::twopc::IntraAcceptResponse>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
-      ::grpc::Service::RequestAsyncUnary(3, context, request, response, new_call_cq, notification_cq, tag);
+      ::grpc::Service::RequestAsyncUnary(2, context, request, response, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
@@ -330,7 +334,7 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithAsyncMethod_IntraDecide() {
-      ::grpc::Service::MarkMethodAsync(4);
+      ::grpc::Service::MarkMethodAsync(3);
     }
     ~WithAsyncMethod_IntraDecide() override {
       BaseClassMustBeDerivedFromService(this);
@@ -341,7 +345,7 @@ class TwoPCService final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     void RequestIntraDecide(::grpc::ServerContext* context, ::twopc::IntraDecideRequest* request, ::grpc::ServerAsyncResponseWriter< ::twopc::IntraDecideResponse>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
-      ::grpc::Service::RequestAsyncUnary(4, context, request, response, new_call_cq, notification_cq, tag);
+      ::grpc::Service::RequestAsyncUnary(3, context, request, response, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
@@ -350,7 +354,7 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithAsyncMethod_Connect() {
-      ::grpc::Service::MarkMethodAsync(5);
+      ::grpc::Service::MarkMethodAsync(4);
     }
     ~WithAsyncMethod_Connect() override {
       BaseClassMustBeDerivedFromService(this);
@@ -361,7 +365,7 @@ class TwoPCService final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     void RequestConnect(::grpc::ServerContext* context, ::twopc::ConnectRequest* request, ::grpc::ServerAsyncResponseWriter< ::twopc::ConnectResponse>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
-      ::grpc::Service::RequestAsyncUnary(5, context, request, response, new_call_cq, notification_cq, tag);
+      ::grpc::Service::RequestAsyncUnary(4, context, request, response, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
@@ -370,7 +374,7 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithAsyncMethod_Catchup() {
-      ::grpc::Service::MarkMethodAsync(6);
+      ::grpc::Service::MarkMethodAsync(5);
     }
     ~WithAsyncMethod_Catchup() override {
       BaseClassMustBeDerivedFromService(this);
@@ -381,50 +385,63 @@ class TwoPCService final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     void RequestCatchup(::grpc::ServerContext* context, ::twopc::CatchupRequest* request, ::grpc::ServerAsyncResponseWriter< ::twopc::CatchupResponse>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
-      ::grpc::Service::RequestAsyncUnary(6, context, request, response, new_call_cq, notification_cq, tag);
+      ::grpc::Service::RequestAsyncUnary(5, context, request, response, new_call_cq, notification_cq, tag);
     }
   };
-  typedef WithAsyncMethod_Ping<WithAsyncMethod_ProcessTxnIntra<WithAsyncMethod_IntraPrepare<WithAsyncMethod_IntraAccept<WithAsyncMethod_IntraDecide<WithAsyncMethod_Connect<WithAsyncMethod_Catchup<Service > > > > > > > AsyncService;
   template <class BaseClass>
-  class WithCallbackMethod_Ping : public BaseClass {
+  class WithAsyncMethod_PrepareTxn : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
-    WithCallbackMethod_Ping() {
-      ::grpc::Service::MarkMethodCallback(0,
-          new ::grpc::internal::CallbackUnaryHandler< ::twopc::Empty, ::twopc::Empty>(
-            [this](
-                   ::grpc::CallbackServerContext* context, const ::twopc::Empty* request, ::twopc::Empty* response) { return this->Ping(context, request, response); }));}
-    void SetMessageAllocatorFor_Ping(
-        ::grpc::MessageAllocator< ::twopc::Empty, ::twopc::Empty>* allocator) {
-      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(0);
-      static_cast<::grpc::internal::CallbackUnaryHandler< ::twopc::Empty, ::twopc::Empty>*>(handler)
-              ->SetMessageAllocator(allocator);
+    WithAsyncMethod_PrepareTxn() {
+      ::grpc::Service::MarkMethodAsync(6);
     }
-    ~WithCallbackMethod_Ping() override {
+    ~WithAsyncMethod_PrepareTxn() override {
       BaseClassMustBeDerivedFromService(this);
     }
     // disable synchronous version of this method
-    ::grpc::Status Ping(::grpc::ServerContext* /*context*/, const ::twopc::Empty* /*request*/, ::twopc::Empty* /*response*/) override {
+    ::grpc::Status PrepareTxn(::grpc::ServerContext* /*context*/, const ::twopc::CrossShardPrepareRequest* /*request*/, ::twopc::CrossShardPrepareResponse* /*response*/) override {
       abort();
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
-    virtual ::grpc::ServerUnaryReactor* Ping(
-      ::grpc::CallbackServerContext* /*context*/, const ::twopc::Empty* /*request*/, ::twopc::Empty* /*response*/)  { return nullptr; }
+    void RequestPrepareTxn(::grpc::ServerContext* context, ::twopc::CrossShardPrepareRequest* request, ::grpc::ServerAsyncResponseWriter< ::twopc::CrossShardPrepareResponse>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(6, context, request, response, new_call_cq, notification_cq, tag);
+    }
   };
+  template <class BaseClass>
+  class WithAsyncMethod_CommitTxn : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithAsyncMethod_CommitTxn() {
+      ::grpc::Service::MarkMethodAsync(7);
+    }
+    ~WithAsyncMethod_CommitTxn() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status CommitTxn(::grpc::ServerContext* /*context*/, const ::twopc::CrossShardCommitRequest* /*request*/, ::twopc::CrossShardCommitResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestCommitTxn(::grpc::ServerContext* context, ::twopc::CrossShardCommitRequest* request, ::grpc::ServerAsyncResponseWriter< ::twopc::CrossShardCommitResponse>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(7, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  typedef WithAsyncMethod_ProcessTxnIntra<WithAsyncMethod_IntraPrepare<WithAsyncMethod_IntraAccept<WithAsyncMethod_IntraDecide<WithAsyncMethod_Connect<WithAsyncMethod_Catchup<WithAsyncMethod_PrepareTxn<WithAsyncMethod_CommitTxn<Service > > > > > > > > AsyncService;
   template <class BaseClass>
   class WithCallbackMethod_ProcessTxnIntra : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithCallbackMethod_ProcessTxnIntra() {
-      ::grpc::Service::MarkMethodCallback(1,
+      ::grpc::Service::MarkMethodCallback(0,
           new ::grpc::internal::CallbackUnaryHandler< ::twopc::IntraTxnRequest, ::twopc::IntraTxnResponse>(
             [this](
                    ::grpc::CallbackServerContext* context, const ::twopc::IntraTxnRequest* request, ::twopc::IntraTxnResponse* response) { return this->ProcessTxnIntra(context, request, response); }));}
     void SetMessageAllocatorFor_ProcessTxnIntra(
         ::grpc::MessageAllocator< ::twopc::IntraTxnRequest, ::twopc::IntraTxnResponse>* allocator) {
-      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(1);
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(0);
       static_cast<::grpc::internal::CallbackUnaryHandler< ::twopc::IntraTxnRequest, ::twopc::IntraTxnResponse>*>(handler)
               ->SetMessageAllocator(allocator);
     }
@@ -445,13 +462,13 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithCallbackMethod_IntraPrepare() {
-      ::grpc::Service::MarkMethodCallback(2,
+      ::grpc::Service::MarkMethodCallback(1,
           new ::grpc::internal::CallbackUnaryHandler< ::twopc::IntraPrepareRequest, ::twopc::IntraPrepareResponse>(
             [this](
                    ::grpc::CallbackServerContext* context, const ::twopc::IntraPrepareRequest* request, ::twopc::IntraPrepareResponse* response) { return this->IntraPrepare(context, request, response); }));}
     void SetMessageAllocatorFor_IntraPrepare(
         ::grpc::MessageAllocator< ::twopc::IntraPrepareRequest, ::twopc::IntraPrepareResponse>* allocator) {
-      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(2);
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(1);
       static_cast<::grpc::internal::CallbackUnaryHandler< ::twopc::IntraPrepareRequest, ::twopc::IntraPrepareResponse>*>(handler)
               ->SetMessageAllocator(allocator);
     }
@@ -472,13 +489,13 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithCallbackMethod_IntraAccept() {
-      ::grpc::Service::MarkMethodCallback(3,
+      ::grpc::Service::MarkMethodCallback(2,
           new ::grpc::internal::CallbackUnaryHandler< ::twopc::IntraAcceptRequest, ::twopc::IntraAcceptResponse>(
             [this](
                    ::grpc::CallbackServerContext* context, const ::twopc::IntraAcceptRequest* request, ::twopc::IntraAcceptResponse* response) { return this->IntraAccept(context, request, response); }));}
     void SetMessageAllocatorFor_IntraAccept(
         ::grpc::MessageAllocator< ::twopc::IntraAcceptRequest, ::twopc::IntraAcceptResponse>* allocator) {
-      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(3);
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(2);
       static_cast<::grpc::internal::CallbackUnaryHandler< ::twopc::IntraAcceptRequest, ::twopc::IntraAcceptResponse>*>(handler)
               ->SetMessageAllocator(allocator);
     }
@@ -499,13 +516,13 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithCallbackMethod_IntraDecide() {
-      ::grpc::Service::MarkMethodCallback(4,
+      ::grpc::Service::MarkMethodCallback(3,
           new ::grpc::internal::CallbackUnaryHandler< ::twopc::IntraDecideRequest, ::twopc::IntraDecideResponse>(
             [this](
                    ::grpc::CallbackServerContext* context, const ::twopc::IntraDecideRequest* request, ::twopc::IntraDecideResponse* response) { return this->IntraDecide(context, request, response); }));}
     void SetMessageAllocatorFor_IntraDecide(
         ::grpc::MessageAllocator< ::twopc::IntraDecideRequest, ::twopc::IntraDecideResponse>* allocator) {
-      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(4);
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(3);
       static_cast<::grpc::internal::CallbackUnaryHandler< ::twopc::IntraDecideRequest, ::twopc::IntraDecideResponse>*>(handler)
               ->SetMessageAllocator(allocator);
     }
@@ -526,13 +543,13 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithCallbackMethod_Connect() {
-      ::grpc::Service::MarkMethodCallback(5,
+      ::grpc::Service::MarkMethodCallback(4,
           new ::grpc::internal::CallbackUnaryHandler< ::twopc::ConnectRequest, ::twopc::ConnectResponse>(
             [this](
                    ::grpc::CallbackServerContext* context, const ::twopc::ConnectRequest* request, ::twopc::ConnectResponse* response) { return this->Connect(context, request, response); }));}
     void SetMessageAllocatorFor_Connect(
         ::grpc::MessageAllocator< ::twopc::ConnectRequest, ::twopc::ConnectResponse>* allocator) {
-      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(5);
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(4);
       static_cast<::grpc::internal::CallbackUnaryHandler< ::twopc::ConnectRequest, ::twopc::ConnectResponse>*>(handler)
               ->SetMessageAllocator(allocator);
     }
@@ -553,13 +570,13 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithCallbackMethod_Catchup() {
-      ::grpc::Service::MarkMethodCallback(6,
+      ::grpc::Service::MarkMethodCallback(5,
           new ::grpc::internal::CallbackUnaryHandler< ::twopc::CatchupRequest, ::twopc::CatchupResponse>(
             [this](
                    ::grpc::CallbackServerContext* context, const ::twopc::CatchupRequest* request, ::twopc::CatchupResponse* response) { return this->Catchup(context, request, response); }));}
     void SetMessageAllocatorFor_Catchup(
         ::grpc::MessageAllocator< ::twopc::CatchupRequest, ::twopc::CatchupResponse>* allocator) {
-      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(6);
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(5);
       static_cast<::grpc::internal::CallbackUnaryHandler< ::twopc::CatchupRequest, ::twopc::CatchupResponse>*>(handler)
               ->SetMessageAllocator(allocator);
     }
@@ -574,32 +591,69 @@ class TwoPCService final {
     virtual ::grpc::ServerUnaryReactor* Catchup(
       ::grpc::CallbackServerContext* /*context*/, const ::twopc::CatchupRequest* /*request*/, ::twopc::CatchupResponse* /*response*/)  { return nullptr; }
   };
-  typedef WithCallbackMethod_Ping<WithCallbackMethod_ProcessTxnIntra<WithCallbackMethod_IntraPrepare<WithCallbackMethod_IntraAccept<WithCallbackMethod_IntraDecide<WithCallbackMethod_Connect<WithCallbackMethod_Catchup<Service > > > > > > > CallbackService;
-  typedef CallbackService ExperimentalCallbackService;
   template <class BaseClass>
-  class WithGenericMethod_Ping : public BaseClass {
+  class WithCallbackMethod_PrepareTxn : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
-    WithGenericMethod_Ping() {
-      ::grpc::Service::MarkMethodGeneric(0);
+    WithCallbackMethod_PrepareTxn() {
+      ::grpc::Service::MarkMethodCallback(6,
+          new ::grpc::internal::CallbackUnaryHandler< ::twopc::CrossShardPrepareRequest, ::twopc::CrossShardPrepareResponse>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::twopc::CrossShardPrepareRequest* request, ::twopc::CrossShardPrepareResponse* response) { return this->PrepareTxn(context, request, response); }));}
+    void SetMessageAllocatorFor_PrepareTxn(
+        ::grpc::MessageAllocator< ::twopc::CrossShardPrepareRequest, ::twopc::CrossShardPrepareResponse>* allocator) {
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(6);
+      static_cast<::grpc::internal::CallbackUnaryHandler< ::twopc::CrossShardPrepareRequest, ::twopc::CrossShardPrepareResponse>*>(handler)
+              ->SetMessageAllocator(allocator);
     }
-    ~WithGenericMethod_Ping() override {
+    ~WithCallbackMethod_PrepareTxn() override {
       BaseClassMustBeDerivedFromService(this);
     }
     // disable synchronous version of this method
-    ::grpc::Status Ping(::grpc::ServerContext* /*context*/, const ::twopc::Empty* /*request*/, ::twopc::Empty* /*response*/) override {
+    ::grpc::Status PrepareTxn(::grpc::ServerContext* /*context*/, const ::twopc::CrossShardPrepareRequest* /*request*/, ::twopc::CrossShardPrepareResponse* /*response*/) override {
       abort();
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
+    virtual ::grpc::ServerUnaryReactor* PrepareTxn(
+      ::grpc::CallbackServerContext* /*context*/, const ::twopc::CrossShardPrepareRequest* /*request*/, ::twopc::CrossShardPrepareResponse* /*response*/)  { return nullptr; }
   };
+  template <class BaseClass>
+  class WithCallbackMethod_CommitTxn : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithCallbackMethod_CommitTxn() {
+      ::grpc::Service::MarkMethodCallback(7,
+          new ::grpc::internal::CallbackUnaryHandler< ::twopc::CrossShardCommitRequest, ::twopc::CrossShardCommitResponse>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::twopc::CrossShardCommitRequest* request, ::twopc::CrossShardCommitResponse* response) { return this->CommitTxn(context, request, response); }));}
+    void SetMessageAllocatorFor_CommitTxn(
+        ::grpc::MessageAllocator< ::twopc::CrossShardCommitRequest, ::twopc::CrossShardCommitResponse>* allocator) {
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(7);
+      static_cast<::grpc::internal::CallbackUnaryHandler< ::twopc::CrossShardCommitRequest, ::twopc::CrossShardCommitResponse>*>(handler)
+              ->SetMessageAllocator(allocator);
+    }
+    ~WithCallbackMethod_CommitTxn() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status CommitTxn(::grpc::ServerContext* /*context*/, const ::twopc::CrossShardCommitRequest* /*request*/, ::twopc::CrossShardCommitResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* CommitTxn(
+      ::grpc::CallbackServerContext* /*context*/, const ::twopc::CrossShardCommitRequest* /*request*/, ::twopc::CrossShardCommitResponse* /*response*/)  { return nullptr; }
+  };
+  typedef WithCallbackMethod_ProcessTxnIntra<WithCallbackMethod_IntraPrepare<WithCallbackMethod_IntraAccept<WithCallbackMethod_IntraDecide<WithCallbackMethod_Connect<WithCallbackMethod_Catchup<WithCallbackMethod_PrepareTxn<WithCallbackMethod_CommitTxn<Service > > > > > > > > CallbackService;
+  typedef CallbackService ExperimentalCallbackService;
   template <class BaseClass>
   class WithGenericMethod_ProcessTxnIntra : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithGenericMethod_ProcessTxnIntra() {
-      ::grpc::Service::MarkMethodGeneric(1);
+      ::grpc::Service::MarkMethodGeneric(0);
     }
     ~WithGenericMethod_ProcessTxnIntra() override {
       BaseClassMustBeDerivedFromService(this);
@@ -616,7 +670,7 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithGenericMethod_IntraPrepare() {
-      ::grpc::Service::MarkMethodGeneric(2);
+      ::grpc::Service::MarkMethodGeneric(1);
     }
     ~WithGenericMethod_IntraPrepare() override {
       BaseClassMustBeDerivedFromService(this);
@@ -633,7 +687,7 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithGenericMethod_IntraAccept() {
-      ::grpc::Service::MarkMethodGeneric(3);
+      ::grpc::Service::MarkMethodGeneric(2);
     }
     ~WithGenericMethod_IntraAccept() override {
       BaseClassMustBeDerivedFromService(this);
@@ -650,7 +704,7 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithGenericMethod_IntraDecide() {
-      ::grpc::Service::MarkMethodGeneric(4);
+      ::grpc::Service::MarkMethodGeneric(3);
     }
     ~WithGenericMethod_IntraDecide() override {
       BaseClassMustBeDerivedFromService(this);
@@ -667,7 +721,7 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithGenericMethod_Connect() {
-      ::grpc::Service::MarkMethodGeneric(5);
+      ::grpc::Service::MarkMethodGeneric(4);
     }
     ~WithGenericMethod_Connect() override {
       BaseClassMustBeDerivedFromService(this);
@@ -684,7 +738,7 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithGenericMethod_Catchup() {
-      ::grpc::Service::MarkMethodGeneric(6);
+      ::grpc::Service::MarkMethodGeneric(5);
     }
     ~WithGenericMethod_Catchup() override {
       BaseClassMustBeDerivedFromService(this);
@@ -696,23 +750,37 @@ class TwoPCService final {
     }
   };
   template <class BaseClass>
-  class WithRawMethod_Ping : public BaseClass {
+  class WithGenericMethod_PrepareTxn : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
-    WithRawMethod_Ping() {
-      ::grpc::Service::MarkMethodRaw(0);
+    WithGenericMethod_PrepareTxn() {
+      ::grpc::Service::MarkMethodGeneric(6);
     }
-    ~WithRawMethod_Ping() override {
+    ~WithGenericMethod_PrepareTxn() override {
       BaseClassMustBeDerivedFromService(this);
     }
     // disable synchronous version of this method
-    ::grpc::Status Ping(::grpc::ServerContext* /*context*/, const ::twopc::Empty* /*request*/, ::twopc::Empty* /*response*/) override {
+    ::grpc::Status PrepareTxn(::grpc::ServerContext* /*context*/, const ::twopc::CrossShardPrepareRequest* /*request*/, ::twopc::CrossShardPrepareResponse* /*response*/) override {
       abort();
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
-    void RequestPing(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
-      ::grpc::Service::RequestAsyncUnary(0, context, request, response, new_call_cq, notification_cq, tag);
+  };
+  template <class BaseClass>
+  class WithGenericMethod_CommitTxn : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithGenericMethod_CommitTxn() {
+      ::grpc::Service::MarkMethodGeneric(7);
+    }
+    ~WithGenericMethod_CommitTxn() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status CommitTxn(::grpc::ServerContext* /*context*/, const ::twopc::CrossShardCommitRequest* /*request*/, ::twopc::CrossShardCommitResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
   };
   template <class BaseClass>
@@ -721,7 +789,7 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithRawMethod_ProcessTxnIntra() {
-      ::grpc::Service::MarkMethodRaw(1);
+      ::grpc::Service::MarkMethodRaw(0);
     }
     ~WithRawMethod_ProcessTxnIntra() override {
       BaseClassMustBeDerivedFromService(this);
@@ -732,7 +800,7 @@ class TwoPCService final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     void RequestProcessTxnIntra(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
-      ::grpc::Service::RequestAsyncUnary(1, context, request, response, new_call_cq, notification_cq, tag);
+      ::grpc::Service::RequestAsyncUnary(0, context, request, response, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
@@ -741,7 +809,7 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithRawMethod_IntraPrepare() {
-      ::grpc::Service::MarkMethodRaw(2);
+      ::grpc::Service::MarkMethodRaw(1);
     }
     ~WithRawMethod_IntraPrepare() override {
       BaseClassMustBeDerivedFromService(this);
@@ -752,7 +820,7 @@ class TwoPCService final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     void RequestIntraPrepare(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
-      ::grpc::Service::RequestAsyncUnary(2, context, request, response, new_call_cq, notification_cq, tag);
+      ::grpc::Service::RequestAsyncUnary(1, context, request, response, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
@@ -761,7 +829,7 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithRawMethod_IntraAccept() {
-      ::grpc::Service::MarkMethodRaw(3);
+      ::grpc::Service::MarkMethodRaw(2);
     }
     ~WithRawMethod_IntraAccept() override {
       BaseClassMustBeDerivedFromService(this);
@@ -772,7 +840,7 @@ class TwoPCService final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     void RequestIntraAccept(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
-      ::grpc::Service::RequestAsyncUnary(3, context, request, response, new_call_cq, notification_cq, tag);
+      ::grpc::Service::RequestAsyncUnary(2, context, request, response, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
@@ -781,7 +849,7 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithRawMethod_IntraDecide() {
-      ::grpc::Service::MarkMethodRaw(4);
+      ::grpc::Service::MarkMethodRaw(3);
     }
     ~WithRawMethod_IntraDecide() override {
       BaseClassMustBeDerivedFromService(this);
@@ -792,7 +860,7 @@ class TwoPCService final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     void RequestIntraDecide(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
-      ::grpc::Service::RequestAsyncUnary(4, context, request, response, new_call_cq, notification_cq, tag);
+      ::grpc::Service::RequestAsyncUnary(3, context, request, response, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
@@ -801,7 +869,7 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithRawMethod_Connect() {
-      ::grpc::Service::MarkMethodRaw(5);
+      ::grpc::Service::MarkMethodRaw(4);
     }
     ~WithRawMethod_Connect() override {
       BaseClassMustBeDerivedFromService(this);
@@ -812,7 +880,7 @@ class TwoPCService final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     void RequestConnect(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
-      ::grpc::Service::RequestAsyncUnary(5, context, request, response, new_call_cq, notification_cq, tag);
+      ::grpc::Service::RequestAsyncUnary(4, context, request, response, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
@@ -821,7 +889,7 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithRawMethod_Catchup() {
-      ::grpc::Service::MarkMethodRaw(6);
+      ::grpc::Service::MarkMethodRaw(5);
     }
     ~WithRawMethod_Catchup() override {
       BaseClassMustBeDerivedFromService(this);
@@ -832,30 +900,48 @@ class TwoPCService final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     void RequestCatchup(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(5, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithRawMethod_PrepareTxn : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawMethod_PrepareTxn() {
+      ::grpc::Service::MarkMethodRaw(6);
+    }
+    ~WithRawMethod_PrepareTxn() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status PrepareTxn(::grpc::ServerContext* /*context*/, const ::twopc::CrossShardPrepareRequest* /*request*/, ::twopc::CrossShardPrepareResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestPrepareTxn(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
       ::grpc::Service::RequestAsyncUnary(6, context, request, response, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
-  class WithRawCallbackMethod_Ping : public BaseClass {
+  class WithRawMethod_CommitTxn : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
-    WithRawCallbackMethod_Ping() {
-      ::grpc::Service::MarkMethodRawCallback(0,
-          new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
-            [this](
-                   ::grpc::CallbackServerContext* context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->Ping(context, request, response); }));
+    WithRawMethod_CommitTxn() {
+      ::grpc::Service::MarkMethodRaw(7);
     }
-    ~WithRawCallbackMethod_Ping() override {
+    ~WithRawMethod_CommitTxn() override {
       BaseClassMustBeDerivedFromService(this);
     }
     // disable synchronous version of this method
-    ::grpc::Status Ping(::grpc::ServerContext* /*context*/, const ::twopc::Empty* /*request*/, ::twopc::Empty* /*response*/) override {
+    ::grpc::Status CommitTxn(::grpc::ServerContext* /*context*/, const ::twopc::CrossShardCommitRequest* /*request*/, ::twopc::CrossShardCommitResponse* /*response*/) override {
       abort();
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
-    virtual ::grpc::ServerUnaryReactor* Ping(
-      ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)  { return nullptr; }
+    void RequestCommitTxn(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(7, context, request, response, new_call_cq, notification_cq, tag);
+    }
   };
   template <class BaseClass>
   class WithRawCallbackMethod_ProcessTxnIntra : public BaseClass {
@@ -863,7 +949,7 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithRawCallbackMethod_ProcessTxnIntra() {
-      ::grpc::Service::MarkMethodRawCallback(1,
+      ::grpc::Service::MarkMethodRawCallback(0,
           new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
             [this](
                    ::grpc::CallbackServerContext* context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->ProcessTxnIntra(context, request, response); }));
@@ -885,7 +971,7 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithRawCallbackMethod_IntraPrepare() {
-      ::grpc::Service::MarkMethodRawCallback(2,
+      ::grpc::Service::MarkMethodRawCallback(1,
           new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
             [this](
                    ::grpc::CallbackServerContext* context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->IntraPrepare(context, request, response); }));
@@ -907,7 +993,7 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithRawCallbackMethod_IntraAccept() {
-      ::grpc::Service::MarkMethodRawCallback(3,
+      ::grpc::Service::MarkMethodRawCallback(2,
           new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
             [this](
                    ::grpc::CallbackServerContext* context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->IntraAccept(context, request, response); }));
@@ -929,7 +1015,7 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithRawCallbackMethod_IntraDecide() {
-      ::grpc::Service::MarkMethodRawCallback(4,
+      ::grpc::Service::MarkMethodRawCallback(3,
           new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
             [this](
                    ::grpc::CallbackServerContext* context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->IntraDecide(context, request, response); }));
@@ -951,7 +1037,7 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithRawCallbackMethod_Connect() {
-      ::grpc::Service::MarkMethodRawCallback(5,
+      ::grpc::Service::MarkMethodRawCallback(4,
           new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
             [this](
                    ::grpc::CallbackServerContext* context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->Connect(context, request, response); }));
@@ -973,7 +1059,7 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithRawCallbackMethod_Catchup() {
-      ::grpc::Service::MarkMethodRawCallback(6,
+      ::grpc::Service::MarkMethodRawCallback(5,
           new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
             [this](
                    ::grpc::CallbackServerContext* context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->Catchup(context, request, response); }));
@@ -990,31 +1076,48 @@ class TwoPCService final {
       ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)  { return nullptr; }
   };
   template <class BaseClass>
-  class WithStreamedUnaryMethod_Ping : public BaseClass {
+  class WithRawCallbackMethod_PrepareTxn : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
-    WithStreamedUnaryMethod_Ping() {
-      ::grpc::Service::MarkMethodStreamed(0,
-        new ::grpc::internal::StreamedUnaryHandler<
-          ::twopc::Empty, ::twopc::Empty>(
-            [this](::grpc::ServerContext* context,
-                   ::grpc::ServerUnaryStreamer<
-                     ::twopc::Empty, ::twopc::Empty>* streamer) {
-                       return this->StreamedPing(context,
-                         streamer);
-                  }));
+    WithRawCallbackMethod_PrepareTxn() {
+      ::grpc::Service::MarkMethodRawCallback(6,
+          new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->PrepareTxn(context, request, response); }));
     }
-    ~WithStreamedUnaryMethod_Ping() override {
+    ~WithRawCallbackMethod_PrepareTxn() override {
       BaseClassMustBeDerivedFromService(this);
     }
-    // disable regular version of this method
-    ::grpc::Status Ping(::grpc::ServerContext* /*context*/, const ::twopc::Empty* /*request*/, ::twopc::Empty* /*response*/) override {
+    // disable synchronous version of this method
+    ::grpc::Status PrepareTxn(::grpc::ServerContext* /*context*/, const ::twopc::CrossShardPrepareRequest* /*request*/, ::twopc::CrossShardPrepareResponse* /*response*/) override {
       abort();
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
-    // replace default version of method with streamed unary
-    virtual ::grpc::Status StreamedPing(::grpc::ServerContext* context, ::grpc::ServerUnaryStreamer< ::twopc::Empty,::twopc::Empty>* server_unary_streamer) = 0;
+    virtual ::grpc::ServerUnaryReactor* PrepareTxn(
+      ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithRawCallbackMethod_CommitTxn : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawCallbackMethod_CommitTxn() {
+      ::grpc::Service::MarkMethodRawCallback(7,
+          new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->CommitTxn(context, request, response); }));
+    }
+    ~WithRawCallbackMethod_CommitTxn() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status CommitTxn(::grpc::ServerContext* /*context*/, const ::twopc::CrossShardCommitRequest* /*request*/, ::twopc::CrossShardCommitResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* CommitTxn(
+      ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)  { return nullptr; }
   };
   template <class BaseClass>
   class WithStreamedUnaryMethod_ProcessTxnIntra : public BaseClass {
@@ -1022,7 +1125,7 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithStreamedUnaryMethod_ProcessTxnIntra() {
-      ::grpc::Service::MarkMethodStreamed(1,
+      ::grpc::Service::MarkMethodStreamed(0,
         new ::grpc::internal::StreamedUnaryHandler<
           ::twopc::IntraTxnRequest, ::twopc::IntraTxnResponse>(
             [this](::grpc::ServerContext* context,
@@ -1049,7 +1152,7 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithStreamedUnaryMethod_IntraPrepare() {
-      ::grpc::Service::MarkMethodStreamed(2,
+      ::grpc::Service::MarkMethodStreamed(1,
         new ::grpc::internal::StreamedUnaryHandler<
           ::twopc::IntraPrepareRequest, ::twopc::IntraPrepareResponse>(
             [this](::grpc::ServerContext* context,
@@ -1076,7 +1179,7 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithStreamedUnaryMethod_IntraAccept() {
-      ::grpc::Service::MarkMethodStreamed(3,
+      ::grpc::Service::MarkMethodStreamed(2,
         new ::grpc::internal::StreamedUnaryHandler<
           ::twopc::IntraAcceptRequest, ::twopc::IntraAcceptResponse>(
             [this](::grpc::ServerContext* context,
@@ -1103,7 +1206,7 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithStreamedUnaryMethod_IntraDecide() {
-      ::grpc::Service::MarkMethodStreamed(4,
+      ::grpc::Service::MarkMethodStreamed(3,
         new ::grpc::internal::StreamedUnaryHandler<
           ::twopc::IntraDecideRequest, ::twopc::IntraDecideResponse>(
             [this](::grpc::ServerContext* context,
@@ -1130,7 +1233,7 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithStreamedUnaryMethod_Connect() {
-      ::grpc::Service::MarkMethodStreamed(5,
+      ::grpc::Service::MarkMethodStreamed(4,
         new ::grpc::internal::StreamedUnaryHandler<
           ::twopc::ConnectRequest, ::twopc::ConnectResponse>(
             [this](::grpc::ServerContext* context,
@@ -1157,7 +1260,7 @@ class TwoPCService final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithStreamedUnaryMethod_Catchup() {
-      ::grpc::Service::MarkMethodStreamed(6,
+      ::grpc::Service::MarkMethodStreamed(5,
         new ::grpc::internal::StreamedUnaryHandler<
           ::twopc::CatchupRequest, ::twopc::CatchupResponse>(
             [this](::grpc::ServerContext* context,
@@ -1178,9 +1281,63 @@ class TwoPCService final {
     // replace default version of method with streamed unary
     virtual ::grpc::Status StreamedCatchup(::grpc::ServerContext* context, ::grpc::ServerUnaryStreamer< ::twopc::CatchupRequest,::twopc::CatchupResponse>* server_unary_streamer) = 0;
   };
-  typedef WithStreamedUnaryMethod_Ping<WithStreamedUnaryMethod_ProcessTxnIntra<WithStreamedUnaryMethod_IntraPrepare<WithStreamedUnaryMethod_IntraAccept<WithStreamedUnaryMethod_IntraDecide<WithStreamedUnaryMethod_Connect<WithStreamedUnaryMethod_Catchup<Service > > > > > > > StreamedUnaryService;
+  template <class BaseClass>
+  class WithStreamedUnaryMethod_PrepareTxn : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithStreamedUnaryMethod_PrepareTxn() {
+      ::grpc::Service::MarkMethodStreamed(6,
+        new ::grpc::internal::StreamedUnaryHandler<
+          ::twopc::CrossShardPrepareRequest, ::twopc::CrossShardPrepareResponse>(
+            [this](::grpc::ServerContext* context,
+                   ::grpc::ServerUnaryStreamer<
+                     ::twopc::CrossShardPrepareRequest, ::twopc::CrossShardPrepareResponse>* streamer) {
+                       return this->StreamedPrepareTxn(context,
+                         streamer);
+                  }));
+    }
+    ~WithStreamedUnaryMethod_PrepareTxn() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable regular version of this method
+    ::grpc::Status PrepareTxn(::grpc::ServerContext* /*context*/, const ::twopc::CrossShardPrepareRequest* /*request*/, ::twopc::CrossShardPrepareResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    // replace default version of method with streamed unary
+    virtual ::grpc::Status StreamedPrepareTxn(::grpc::ServerContext* context, ::grpc::ServerUnaryStreamer< ::twopc::CrossShardPrepareRequest,::twopc::CrossShardPrepareResponse>* server_unary_streamer) = 0;
+  };
+  template <class BaseClass>
+  class WithStreamedUnaryMethod_CommitTxn : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithStreamedUnaryMethod_CommitTxn() {
+      ::grpc::Service::MarkMethodStreamed(7,
+        new ::grpc::internal::StreamedUnaryHandler<
+          ::twopc::CrossShardCommitRequest, ::twopc::CrossShardCommitResponse>(
+            [this](::grpc::ServerContext* context,
+                   ::grpc::ServerUnaryStreamer<
+                     ::twopc::CrossShardCommitRequest, ::twopc::CrossShardCommitResponse>* streamer) {
+                       return this->StreamedCommitTxn(context,
+                         streamer);
+                  }));
+    }
+    ~WithStreamedUnaryMethod_CommitTxn() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable regular version of this method
+    ::grpc::Status CommitTxn(::grpc::ServerContext* /*context*/, const ::twopc::CrossShardCommitRequest* /*request*/, ::twopc::CrossShardCommitResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    // replace default version of method with streamed unary
+    virtual ::grpc::Status StreamedCommitTxn(::grpc::ServerContext* context, ::grpc::ServerUnaryStreamer< ::twopc::CrossShardCommitRequest,::twopc::CrossShardCommitResponse>* server_unary_streamer) = 0;
+  };
+  typedef WithStreamedUnaryMethod_ProcessTxnIntra<WithStreamedUnaryMethod_IntraPrepare<WithStreamedUnaryMethod_IntraAccept<WithStreamedUnaryMethod_IntraDecide<WithStreamedUnaryMethod_Connect<WithStreamedUnaryMethod_Catchup<WithStreamedUnaryMethod_PrepareTxn<WithStreamedUnaryMethod_CommitTxn<Service > > > > > > > > StreamedUnaryService;
   typedef Service SplitStreamedService;
-  typedef WithStreamedUnaryMethod_Ping<WithStreamedUnaryMethod_ProcessTxnIntra<WithStreamedUnaryMethod_IntraPrepare<WithStreamedUnaryMethod_IntraAccept<WithStreamedUnaryMethod_IntraDecide<WithStreamedUnaryMethod_Connect<WithStreamedUnaryMethod_Catchup<Service > > > > > > > StreamedService;
+  typedef WithStreamedUnaryMethod_ProcessTxnIntra<WithStreamedUnaryMethod_IntraPrepare<WithStreamedUnaryMethod_IntraAccept<WithStreamedUnaryMethod_IntraDecide<WithStreamedUnaryMethod_Connect<WithStreamedUnaryMethod_Catchup<WithStreamedUnaryMethod_PrepareTxn<WithStreamedUnaryMethod_CommitTxn<Service > > > > > > > > StreamedService;
 };
 
 }  // namespace twopc
