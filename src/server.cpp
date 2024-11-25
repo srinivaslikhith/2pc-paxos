@@ -56,7 +56,8 @@ void Server::releaseLocks(const std::vector<int>& account_ids) {
     }
 }
 
-void Server::logToWAL(int account_id, int original_balance, int amount, bool is_sender) {
+void Server::logToWAL(int account_id, int original_balance, int amount, bool is_sender, 
+                     const std::string& sender, const std::string& receiver) {
     WALEntry entry;
     entry.account_id = account_id;
     entry.original_balance = original_balance;
@@ -64,6 +65,8 @@ void Server::logToWAL(int account_id, int original_balance, int amount, bool is_
     entry.is_sender = is_sender;
     entry.is_prepared = true;
     entry.sequence_number = ballotNum.sequence_number;
+    entry.sender = sender;
+    entry.receiver = receiver;
 
     write_ahead_log_.push_back(entry);
 }
@@ -80,7 +83,18 @@ grpc::Status Server::ProcessTxnIntra(grpc::ServerContext* context, const twopc::
     bool have_sender = request->have_sender();
     int promise_count = 0;
     int quorom_size = 0;
-    std::string txn = request->sender() +  "," + request->receiver() + "," + std::to_string(request->amount());
+
+    std::string txn = "";
+    if (!is_cross_shard)
+        txn = request->sender() +  "," + request->receiver() + "," + std::to_string(request->amount());
+    else{
+        if (have_sender){
+            txn = request->sender() + "," + "," + std::to_string(request->amount());
+        }
+        else{
+            txn = "," + request->receiver() + "," + std::to_string(request->amount());
+        }
+    }
     bool catch_up = true;
     int paxos_count = 0;
     while(catch_up)
@@ -121,7 +135,7 @@ grpc::Status Server::ProcessTxnIntra(grpc::ServerContext* context, const twopc::
             if (sender_doc->view()["balance"].get_int32() < request->amount()) {
                 std::cout << "Insufficient balance. ABORT!!!\n";
                 ballotNum.sequence_number--;
-                return grpc::Status::OK;
+                return grpc::Status(grpc::StatusCode::UNKNOWN, "ABORT!!!");
             }
         }
         std::vector<int> accounts_to_lock;
@@ -267,13 +281,15 @@ grpc::Status Server::IntraDecide(grpc::ServerContext* context,
     }
 
     try {
-        std::vector<int> accounts_to_unlock;
         auto client = db_->pool_->acquire();
         auto collection = (*client)[db_->db_name_][db_->getCollectionName()];
+        std::cout <<  "Collection namee: " << db_->getCollectionName() << std::endl;
+        std::cout<< "Parts " << parts[0] << parts[1] << parts[2] << std::endl;
 
         // Check if this is cross-shard (one empty part) or intra-shard
         if (parts[0].empty() || parts[1].empty()) {
             // Cross-shard case
+            std::cout << "Entered cross shard checkpoint.\n";
             std::string account_id;
             bool is_sender;
             
@@ -286,17 +302,27 @@ grpc::Status Server::IntraDecide(grpc::ServerContext* context,
             }
 
             // Get original balance before update
-            auto doc = collection.find_one(
-                bsoncxx::builder::basic::make_document(
-                    bsoncxx::builder::basic::kvp("id", std::stoi(account_id))
-                )
-            );
+            auto filter_doc = make_document(kvp("id", std::stoi(account_id)));
+            auto doc = collection.find_one(filter_doc.view());
+
+            if (!doc) {
+                std::cout << "doc not found \n";
+            }
+
+            
 
             if (doc) {
                 int original_balance = (*doc)["balance"].get_int32();
-                // Log to WAL before updating with ballot number
-                logToWAL(std::stoi(account_id), original_balance, std::stoi(parts[2]), 
-                        is_sender);
+                std::cout << "found doc with " << account_id << std::endl;
+                // Log to WAL with full transaction details
+                logToWAL(std::stoi(account_id), 
+                        original_balance, 
+                        std::stoi(parts[2]), 
+                        is_sender,
+                        parts[0],
+                        parts[1]);
+                std::cout << "created a log entry ---" << original_balance << ", " << std::stoi(parts[2]) << ", " << is_sender
+                << ", " << parts[0] << "," << parts[1] << std::endl;
             }
 
             // Update the balance
@@ -306,19 +332,17 @@ grpc::Status Server::IntraDecide(grpc::ServerContext* context,
                 db_->updateBalances("", account_id, std::stoi(parts[2]));
             }
             
-            // Release our lock
-            //lock_manager_[std::stoi(account_id)] = 0;
+            // Don't release locks for cross-shard - will be done in commit/abort
             
         } else {
             // Intra-shard case - both accounts present
             db_->updateBalances(parts[0], parts[1], std::stoi(parts[2]));
             
-            // Release both locks
-            accounts_to_unlock = {std::stoi(parts[0]), std::stoi(parts[1])};
+            // Release locks only for intra-shard since we're done with changes
+            std::vector<int> accounts_to_unlock = {std::stoi(parts[0]), std::stoi(parts[1])};
             releaseLocks(accounts_to_unlock);
         }
 
-        // Add to transaction blocks and update ballot number
         db_->transactionBlocks.push_back(Transaction(parts[0], parts[1], std::stoi(parts[2])));
         lastCommitedBallotNum.sequence_number = ballotNum.sequence_number;
         
@@ -414,6 +438,107 @@ grpc::Status Server::PrepareTxn(grpc::ServerContext* context,
     response->set_prepared(true);
     return grpc::Status::OK;
 }
+
+grpc::Status Server::CommitTxn(grpc::ServerContext* context, const twopc::CrossShardCommitRequest* request, twopc::CrossShardCommitResponse* response) {
+    if (!is_alive_) {
+        return grpc::Status(grpc::StatusCode::UNAVAILABLE, "Server is disconnected.");
+    }
+
+    bool is_commit = request->is_commit();
+    std::string sender = request->sender();
+    std::string receiver = request->receiver();
+    int amount = request->amount();
+
+    // Determine if we're handling sender or receiver
+    auto client = db_->pool_->acquire();
+    auto collection = (*client)[db_->db_name_][db_->getCollectionName()];
+    
+    bool have_sender = false;
+    int account_id;
+    
+    auto sender_doc = collection.find_one(
+        bsoncxx::builder::basic::make_document(
+            bsoncxx::builder::basic::kvp("id", std::stoi(sender))));
+    
+    std::string search_sender = "", search_receiver = "";
+
+    if (sender_doc) {
+        have_sender = true;
+        account_id = std::stoi(sender);
+        search_sender = std::to_string(account_id);
+    } else {
+        account_id = std::stoi(receiver);
+        search_receiver = std::to_string(account_id);
+    }
+    
+
+    try {
+        if (!is_commit) {
+            // First find the WAL entry before removing it
+            auto it = std::find_if(write_ahead_log_.begin(), write_ahead_log_.end(),
+                [&](const WALEntry& entry) {
+                    return entry.sender == search_sender &&
+                        entry.receiver == search_receiver &&
+                        entry.amount == amount;
+                });
+                
+            if (it != write_ahead_log_.end()) {
+                // Restore original balance
+                std::cout << "found the WAL log.\n";
+                auto client = db_->pool_->acquire();
+                auto collection = (*client)[db_->db_name_][db_->getCollectionName()];
+
+                bsoncxx::builder::basic::document update_doc;
+                update_doc.append(
+                    bsoncxx::builder::basic::kvp("$set", 
+                        bsoncxx::builder::basic::make_document(
+                            bsoncxx::builder::basic::kvp("balance", it->original_balance)
+                        )
+                    )
+                );
+
+                collection.update_one(
+                    bsoncxx::builder::basic::make_document(
+                        bsoncxx::builder::basic::kvp("id", it->account_id)
+                    ),
+                    update_doc.view()
+                );
+
+                std::cout << "Rolled back account " << it->account_id 
+                        << " to original balance " << it->original_balance << std::endl;
+            }
+        }
+
+        // Release lock and erase logs no matter what the outcome
+        std::vector<int> accounts_to_unlock = {account_id};
+        releaseLocks(accounts_to_unlock);
+
+        auto it = std::remove_if(write_ahead_log_.begin(), write_ahead_log_.end(),
+            [&](const WALEntry& entry) {
+                return entry.sender == sender &&
+                    entry.receiver == receiver &&
+                    entry.amount == amount;
+            });
+        
+        if (it != write_ahead_log_.end()) {
+            write_ahead_log_.erase(it, write_ahead_log_.end());
+        }
+
+        response->set_success(true);
+        response->set_message(is_commit ? "Commit successful" : "Abort and rollback successful");
+        return grpc::Status::OK;
+
+    } catch (const std::exception& e) {
+        std::cerr << "Error during " << (is_commit ? "commit" : "abort") 
+                << ": " << e.what() << std::endl;
+        response->set_success(false);
+        response->set_message(std::string("Error: ") + e.what());
+        return grpc::Status::OK;
+    }
+
+
+}
+
 void RunServer(const std::string& server_address, std::shared_ptr<Database> db, 
               const std::string& server_id, const std::string& cluster_id) {
     Server service(db, server_id, cluster_id);

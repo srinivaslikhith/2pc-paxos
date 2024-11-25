@@ -2,6 +2,8 @@
 #include <mongocxx/instance.hpp>
 #include <mongocxx/client.hpp>
 #include <mongocxx/uri.hpp>
+#include <bsoncxx/builder/basic/kvp.hpp>
+#include <bsoncxx/builder/basic/document.hpp>
 #include <grpcpp/grpcpp.h>
 #include "2pc.grpc.pb.h"
 #include "database.h"
@@ -10,14 +12,20 @@
 #include <string>
 #include <mutex>
 
+using bsoncxx::builder::basic::make_document;
+using bsoncxx::builder::basic::kvp;
+
 struct WALEntry {
     int account_id;
     int original_balance;
     int amount;
     bool is_sender;
-    bool is_prepared;
     int sequence_number;
+    bool is_prepared;
+    std::string sender;
+    std::string receiver;
 };
+
 
 
 class Server final : public twopc::TwoPCService::Service {
@@ -32,7 +40,7 @@ public:
     grpc::Status Catchup(grpc::ServerContext* context, const twopc::CatchupRequest* request, twopc::CatchupResponse* response) override;
 
     grpc::Status PrepareTxn(grpc::ServerContext* context, const twopc::CrossShardPrepareRequest* request, twopc::CrossShardPrepareResponse* response) override;
-    //grpc::Status CommitTxn(grpc::ServerContext* context, const twopc::CrossShardCommitRequest* request, twopc::CrossShardCommitResponse* response) override;
+    grpc::Status CommitTxn(grpc::ServerContext* context, const twopc::CrossShardCommitRequest* request, twopc::CrossShardCommitResponse* response) override;
 
 
     void initLockManager();
@@ -50,7 +58,7 @@ public:
     std::vector<WALEntry> write_ahead_log_;
     std::mutex lock_mutex_;
     // Helper methods
-    void logToWAL(int account_id, int original_balance, int amount, bool is_sender);
+    void logToWAL(int account_id, int original_balance, int amount, bool is_sender, const std::string& sender, const std::string& receiver);
     bool acquireLocks(const std::vector<int>& account_ids);
     void releaseLocks(const std::vector<int>& account_ids);
 };

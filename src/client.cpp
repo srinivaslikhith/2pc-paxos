@@ -242,6 +242,69 @@ void Client::ProcessTransaction(const std::string& from_account,
         if (should_commit) {
             std::cout << "commited in both the clusters.\n";
         }
+         // Broadcast commit/abort to all servers in both clusters
+        auto broadcast_decision = [this](const std::string& server_id, bool commit_decision,
+                                    const std::string& from_account, const std::string& to_account,
+                                    int amount) {
+            grpc::ClientContext context;
+            twopc::CrossShardCommitRequest request;
+            twopc::CrossShardCommitResponse response;
+
+            request.set_is_commit(commit_decision);
+            request.set_sender(from_account);
+            request.set_receiver(to_account);
+            request.set_amount(amount);
+
+            auto status = stubs_[server_id]->CommitTxn(&context, request, &response);
+            return status.ok() && response.success();
+        };
+
+        // Get all servers from both clusters
+        std::set<std::string> all_servers;
+        for (const auto& server : cluster1_servers) {
+            all_servers.insert(server);
+        }
+        for (const auto& server : cluster2_servers) {
+            all_servers.insert(server);
+        }
+        // Broadcast decision to all servers in parallel
+        std::vector<std::future<bool>> broadcast_futures;
+        for (const auto& server : all_servers) {
+            if (stubs_.find(server) != stubs_.end()) {
+                broadcast_futures.push_back(
+                    std::async(std::launch::async,
+                        broadcast_decision,
+                        server,
+                        should_commit,
+                        from_account,
+                        to_account,
+                        amount
+                    )
+                );
+            }
+        }
+        // Wait for all broadcasts to complete
+        bool all_broadcasts_successful = true;
+        for (auto& future : broadcast_futures) {
+            if (!future.get()) {
+                all_broadcasts_successful = false;
+                break;
+            }
+        }
+        if (should_commit) {
+        if (all_broadcasts_successful) {
+            std::cout << "Transaction committed successfully across all servers" << std::endl;
+        } else {
+            std::cout << "Warning: Some servers failed to acknowledge commit" << std::endl;
+        }
+        } else {
+            std::cout << "Transaction aborted. Reason: " 
+                    << (timeout ? "Timeout during prepare phase" 
+                                : "One or more servers failed to prepare") << std::endl;
+            if (!all_broadcasts_successful) {
+                std::cout << "Warning: Some servers failed to acknowledge abort" << std::endl;
+            }
+        }
     }
 }
 
