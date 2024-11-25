@@ -149,7 +149,7 @@ void Paxos::PropogateAccept(Ballot& b_num, int* acceptCount, std::string sender,
 
     for (auto& pair : SERVER_PORT_MAPPING) 
     {
-        if (std::find(cluster_servers_.begin(), cluster_servers_.end(), pair.first) != cluster_servers_.end()) {
+        if (std::find(cluster_servers_.begin(), cluster_servers_.end(), pair.first) != cluster_servers_.end() && pair.first!=b_num.server_id) {
             futures.push_back(std::async(std::launch::async, [&request, pair, acceptCount, &mutex] {
                 ServerClient client(grpc::CreateChannel(pair.second, grpc::InsecureChannelCredentials()));
                 bool accepted = client.Accept(request, acceptCount);

@@ -8,6 +8,7 @@
 #include <regex>
 #include <set>
 #include "client.h"
+#include "batch_processor.h"
 
 class CSV {
 public:
@@ -16,6 +17,7 @@ public:
 
 private:
     void ParseFirstLine(const std::vector<std::string>& cells, std::set<std::string>& contact_servers);
+    void ProcessBatch(const std::vector<std::string>& batch, std::set<std::string>& contact_servers);
     std::vector<std::string> ParseServerList(std::string server_list);
     std::vector<std::string> SplitCSVLine(const std::string& line);
     void ProcessTransactionLine(const std::string& txn_str, std::set<std::string>& contact_servers);
@@ -27,6 +29,7 @@ private:
     
     std::string filename_;
     Client* client_;
+    BatchProcessor processor_;
 };
 
 #endif // CLIENT_HELPER_H

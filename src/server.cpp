@@ -28,7 +28,7 @@ bool Server::acquireLocks(const std::vector<int>& account_ids) {
     
     // First check if any account is locked by another transaction
     for (int account_id : account_ids) {
-        if (lock_manager_[account_id] != 0 && lock_manager_[account_id] != ballotNum.sequence_number) {
+        if (lock_manager_[account_id] != 0) {
             std::cout << "Account " << account_id << " is locked by ballot number " 
                       << lock_manager_[account_id] << std::endl;
             return false;
@@ -48,11 +48,10 @@ void Server::releaseLocks(const std::vector<int>& account_ids) {
     std::lock_guard<std::mutex> guard(lock_mutex_);
     
     for (int account_id : account_ids) {
-        if (lock_manager_[account_id] == ballotNum.sequence_number) {
-            lock_manager_[account_id] = 0;
-            std::cout << "Released lock for account " << account_id 
-                      << " held by ballot number " << ballotNum.sequence_number << std::endl;
-        }
+  
+        lock_manager_[account_id] = 0;
+        std::cout << "Released lock for account " << account_id 
+                    << " held by ballot number " << ballotNum.sequence_number << std::endl;
     }
 }
 
@@ -76,107 +75,112 @@ Server::Server(std::shared_ptr<Database> db, const std::string& server_id, const
         initLockManager();
     }
 
-grpc::Status Server::ProcessTxnIntra(grpc::ServerContext* context, const twopc::IntraTxnRequest* request, twopc::IntraTxnResponse* response) {
-    // send prepare by incrementing ballotnumber to everyone in cluster.
-    std::lock_guard<std::mutex> lock(txn_mutex_);
+grpc::Status Server::ProcessTxnIntra(grpc::ServerContext* context, 
+                                   const twopc::IntraTxnRequest* request, 
+                                   twopc::IntraTxnResponse* response) {
     bool is_cross_shard = request->is_cross_shard();
     bool have_sender = request->have_sender();
+
+    // Use appropriate lock based on transaction type
+    std::unique_ptr<std::shared_lock<std::shared_mutex>> cross_lock;
+    std::unique_ptr<std::lock_guard<std::mutex>> intra_lock;
+
+    if (is_cross_shard) {
+        cross_lock = std::make_unique<std::shared_lock<std::shared_mutex>>(cross_shard_mutex_);
+    } else {
+        intra_lock = std::make_unique<std::lock_guard<std::mutex>>(intra_shard_mutex_);
+    }
+
     int promise_count = 0;
     int quorom_size = 0;
-
+    
+    // Construct transaction string based on type
     std::string txn = "";
-    if (!is_cross_shard)
-        txn = request->sender() +  "," + request->receiver() + "," + std::to_string(request->amount());
-    else{
-        if (have_sender){
+    if (!is_cross_shard) {
+        txn = request->sender() + "," + request->receiver() + "," + std::to_string(request->amount());
+    } else {
+        if (have_sender) {
             txn = request->sender() + "," + "," + std::to_string(request->amount());
-        }
-        else{
+        } else {
             txn = "," + request->receiver() + "," + std::to_string(request->amount());
         }
     }
+
+    // Run Paxos prepare phase
     bool catch_up = true;
     int paxos_count = 0;
-    while(catch_up)
-    {
-        if (paxos_count > 2) 
+    while(catch_up) {
+        if (paxos_count > 2)
             break;
-        catch_up = paxos_.InitiatePaxos(server_id_, ballotNum, lastCommitedBallotNum, &quorom_size, &promise_count, db_);
-        //std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        catch_up = paxos_.InitiatePaxos(server_id_, ballotNum, lastCommitedBallotNum, 
+                                       &quorom_size, &promise_count, db_);
         paxos_count++;
     }
-    std::cout << "promise received from " << promise_count << std::endl; 
-
+    
+    std::cout << "promise received from " << promise_count << std::endl;
 
     int account = 0;
-    if (have_sender){
+    if (have_sender) {
         account = std::stoi(request->sender());
-    }
-    else {
+    } else {
         account = std::stoi(request->receiver());
     }
 
-    if (promise_count >= (quorom_size + 1)/2 )
-    {   
+    if (promise_count >= (quorom_size + 1)/2) {
         std::cout << "received majority ready to send accept.\n";
-        // send accept msgs to all other servers
         
-
         auto client = db_->pool_->acquire();
         auto collection = (*client)[db_->db_name_][db_->getCollectionName()];
         auto sender_doc = collection.find_one(
-            bsoncxx::builder::stream::document{} << "id" << std::stoi(request->sender()) 
+            bsoncxx::builder::stream::document{} << "id" << std::stoi(request->sender())
             << bsoncxx::builder::stream::finalize
         );
 
-        //check balance
-        if (!is_cross_shard || (is_cross_shard && have_sender))
-        {
+        // Check balance
+        if (!is_cross_shard || (is_cross_shard && have_sender)) {
             if (sender_doc->view()["balance"].get_int32() < request->amount()) {
                 std::cout << "Insufficient balance. ABORT!!!\n";
                 ballotNum.sequence_number--;
                 return grpc::Status(grpc::StatusCode::UNKNOWN, "ABORT!!!");
             }
         }
-        std::vector<int> accounts_to_lock;
 
+        // Determine accounts to lock
+        std::vector<int> accounts_to_lock;
         if (!is_cross_shard) {
             accounts_to_lock = {std::stoi(request->sender()), std::stoi(request->receiver())};
-        }
-        else{
-            accounts_to_lock = {have_sender ? std::stoi(request->sender()) : std::stoi(request->receiver())};
+        } else {
+            accounts_to_lock = {have_sender ? std::stoi(request->sender()) 
+                                          : std::stoi(request->receiver())};
         }
 
-        // acquire locks
+        // Try to acquire locks
         if (!acquireLocks(accounts_to_lock)) {
             std::cout << "Failed to acquire locks. ABORT!" << std::endl;
-            return grpc::Status::OK;
+            return grpc::Status(grpc::StatusCode::UNKNOWN, "ABORT!!!");
         }
 
+        // Propagate accept
+        accepted_server_count_++; // not sending it to itself
+        paxos_.PropogateAccept(ballotNum, &accepted_server_count_, request->sender(), 
+                              request->receiver(), is_cross_shard, have_sender);
         
 
-
-        paxos_.PropogateAccept(ballotNum, &accepted_server_count_, request->sender(), request->receiver(), is_cross_shard, have_sender);
-
-        //check accepted count and move to decide phase
-        std::cout<<"accepted count is "<<accepted_server_count_<<std::endl;
+        std::cout << "accepted count is " << accepted_server_count_ << std::endl;
         if (accepted_server_count_ >= quorom_size/2) {
             paxos_.PropogateDecide(ballotNum, txn);
-        }
-        else {
+        } else {
+            // Only release locks if we're not going to decide
             releaseLocks(accounts_to_lock);
         }
         accepted_server_count_ = 0;
-    }
-    else {
+    } else {
         std::cout << "ABORT!! No Majority\n";
         ballotNum.sequence_number--;
     }
 
     return grpc::Status::OK;
-
 }
-
 grpc::Status Server::IntraPrepare(grpc::ServerContext* context, const twopc::IntraPrepareRequest* request, twopc::IntraPrepareResponse* response) {
     // handle thereceived prepare
     if (!is_alive_){
@@ -522,6 +526,9 @@ grpc::Status Server::CommitTxn(grpc::ServerContext* context, const twopc::CrossS
         
         if (it != write_ahead_log_.end()) {
             write_ahead_log_.erase(it, write_ahead_log_.end());
+        }
+        if (is_commit) {
+            db_->transactionBlocks.push_back(Transaction(request->sender(), request->receiver(), request->amount()));
         }
 
         response->set_success(true);

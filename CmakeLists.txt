@@ -47,6 +47,7 @@ add_executable(client
     src/client.cpp
     src/client_helper.cpp
     src/config.cpp
+    src/batch_processor.cpp
     ${PROTO_SRC}
 )
 

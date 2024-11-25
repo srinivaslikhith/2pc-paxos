@@ -3,7 +3,8 @@
 
 CSV::CSV(const std::string& filename, Client* client) 
     : filename_(filename), 
-      client_(client) {
+      client_(client),
+      processor_(client) {
 }
 
 std::vector<std::string> CSV::SplitCSVLine(const std::string& line) {
@@ -177,13 +178,19 @@ bool CSV::ShowInteractiveMenu() {
     }
 }
 
+void CSV::ProcessBatch(const std::vector<std::string>& batch, 
+                      std::set<std::string>& contact_servers) {
+    BatchProcessor processor(client_);
+    processor.processBatch(batch, contact_servers);
+}
+
 void CSV::ProcessCSV() {
     std::ifstream file(filename_);
     std::string line;
     std::set<std::string> contact_servers;
     int batch_count = 0;
     std::vector<std::string> current_batch;
-    
+
     if (!file.is_open()) {
         std::cerr << "Failed to open file: " << filename_ << std::endl;
         return;
@@ -191,47 +198,35 @@ void CSV::ProcessCSV() {
 
     while (std::getline(file, line)) {
         if (line.empty()) continue;
-
         std::vector<std::string> cells = SplitCSVLine(line);
-        
-        // Check if this is a new batch (line with server configurations)
-        if (cells.size() > 3) {  
+
+        if (cells.size() > 3) {  // This is a header line with server information
             if (!current_batch.empty()) {
                 std::cout << "\nProcessing Batch " << batch_count << "..." << std::endl;
-                for (const auto& txn : current_batch) {
-                    ProcessTransactionLine(txn, contact_servers);
-                }
+                processor_.processBatch(current_batch, contact_servers);
                 
-                // Show interactive menu after batch
                 if (!ShowInteractiveMenu()) {
                     return;
                 }
-                
                 current_batch.clear();
                 contact_servers.clear();
             }
-            
-            // Start new batch
+
             batch_count++;
             ParseFirstLine(cells, contact_servers);
-            
-            // Add first transaction to batch if it exists
             if (cells.size() > 1 && !cells[1].empty()) {
                 current_batch.push_back(cells[1]);
             }
         }
-        // Add transaction to current batch (lines with just transaction)
         else if (cells.size() > 1 && !cells[1].empty()) {
             current_batch.push_back(cells[1]);
         }
     }
-    
-    // Process the last batch if exists
+
+    // Process final batch if any transactions remain
     if (!current_batch.empty()) {
         std::cout << "\nProcessing Batch " << batch_count << " (Final)..." << std::endl;
-        for (const auto& txn : current_batch) {
-            ProcessTransactionLine(txn, contact_servers);
-        }
+        processor_.processBatch(current_batch, contact_servers);
         ShowInteractiveMenu();
     }
 }

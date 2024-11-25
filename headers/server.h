@@ -11,6 +11,7 @@
 #include "paxos.h"
 #include <string>
 #include <mutex>
+#include <shared_mutex>
 
 using bsoncxx::builder::basic::make_document;
 using bsoncxx::builder::basic::kvp;
@@ -56,7 +57,8 @@ public:
     std::mutex txn_mutex_;
     bool is_alive_ = true;
     std::vector<WALEntry> write_ahead_log_;
-    std::mutex lock_mutex_;
+    std::mutex lock_mutex_, intra_shard_mutex_;
+    std::shared_mutex cross_shard_mutex_;
     // Helper methods
     void logToWAL(int account_id, int original_balance, int amount, bool is_sender, const std::string& sender, const std::string& receiver);
     bool acquireLocks(const std::vector<int>& account_ids);
