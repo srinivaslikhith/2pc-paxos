@@ -59,6 +59,51 @@ struct TransactionDefaultTypeInternal {
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 TransactionDefaultTypeInternal _Transaction_default_instance_;
 
+inline constexpr PrintDbResponse::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : data_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR PrintDbResponse::PrintDbResponse(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct PrintDbResponseDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR PrintDbResponseDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~PrintDbResponseDefaultTypeInternal() {}
+  union {
+    PrintDbResponse _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PrintDbResponseDefaultTypeInternal _PrintDbResponse_default_instance_;
+              template <typename>
+PROTOBUF_CONSTEXPR PrintDbRequest::PrintDbRequest(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::internal::ZeroFieldsBase(_class_data_.base()){}
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::internal::ZeroFieldsBase() {
+}
+#endif  // PROTOBUF_CUSTOM_VTABLE
+struct PrintDbRequestDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR PrintDbRequestDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~PrintDbRequestDefaultTypeInternal() {}
+  union {
+    PrintDbRequest _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PrintDbRequestDefaultTypeInternal _PrintDbRequest_default_instance_;
+
 inline constexpr IntraTxnResponse::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
       : status_(
@@ -413,6 +458,12 @@ inline constexpr IntraDecideRequest::Impl_::Impl_(
         txn_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
+        sender_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        receiver_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
         ballotnum_{nullptr} {}
 
 template <typename>
@@ -747,8 +798,12 @@ const ::uint32_t
         ~0u,  // no sizeof(Split)
         PROTOBUF_FIELD_OFFSET(::twopc::IntraDecideRequest, _impl_.txn_),
         PROTOBUF_FIELD_OFFSET(::twopc::IntraDecideRequest, _impl_.ballotnum_),
+        PROTOBUF_FIELD_OFFSET(::twopc::IntraDecideRequest, _impl_.sender_),
+        PROTOBUF_FIELD_OFFSET(::twopc::IntraDecideRequest, _impl_.receiver_),
         ~0u,
         0,
+        ~0u,
+        ~0u,
         ~0u,  // no _has_bits_
         PROTOBUF_FIELD_OFFSET(::twopc::IntraDecideResponse, _internal_metadata_),
         ~0u,  // no _extensions_
@@ -800,6 +855,23 @@ const ::uint32_t
         ~0u,  // no sizeof(Split)
         PROTOBUF_FIELD_OFFSET(::twopc::CrossShardCommitResponse, _impl_.success_),
         PROTOBUF_FIELD_OFFSET(::twopc::CrossShardCommitResponse, _impl_.message_),
+        ~0u,  // no _has_bits_
+        PROTOBUF_FIELD_OFFSET(::twopc::PrintDbRequest, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        ~0u,  // no _has_bits_
+        PROTOBUF_FIELD_OFFSET(::twopc::PrintDbResponse, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::twopc::PrintDbResponse, _impl_.data_),
 };
 
 static const ::_pbi::MigrationSchema
@@ -818,12 +890,14 @@ static const ::_pbi::MigrationSchema
         {111, 126, -1, sizeof(::twopc::IntraPrepareResponse)},
         {133, 144, -1, sizeof(::twopc::IntraAcceptRequest)},
         {147, -1, -1, sizeof(::twopc::IntraAcceptResponse)},
-        {156, 166, -1, sizeof(::twopc::IntraDecideRequest)},
-        {168, -1, -1, sizeof(::twopc::IntraDecideResponse)},
-        {176, -1, -1, sizeof(::twopc::CrossShardPrepareRequest)},
-        {187, -1, -1, sizeof(::twopc::CrossShardPrepareResponse)},
-        {197, -1, -1, sizeof(::twopc::CrossShardCommitRequest)},
-        {209, -1, -1, sizeof(::twopc::CrossShardCommitResponse)},
+        {156, 168, -1, sizeof(::twopc::IntraDecideRequest)},
+        {172, -1, -1, sizeof(::twopc::IntraDecideResponse)},
+        {180, -1, -1, sizeof(::twopc::CrossShardPrepareRequest)},
+        {191, -1, -1, sizeof(::twopc::CrossShardPrepareResponse)},
+        {201, -1, -1, sizeof(::twopc::CrossShardCommitRequest)},
+        {213, -1, -1, sizeof(::twopc::CrossShardCommitResponse)},
+        {223, -1, -1, sizeof(::twopc::PrintDbRequest)},
+        {231, -1, -1, sizeof(::twopc::PrintDbResponse)},
 };
 static const ::_pb::Message* const file_default_instances[] = {
     &::twopc::_Empty_default_instance_._instance,
@@ -846,72 +920,83 @@ static const ::_pb::Message* const file_default_instances[] = {
     &::twopc::_CrossShardPrepareResponse_default_instance_._instance,
     &::twopc::_CrossShardCommitRequest_default_instance_._instance,
     &::twopc::_CrossShardCommitResponse_default_instance_._instance,
+    &::twopc::_PrintDbRequest_default_instance_._instance,
+    &::twopc::_PrintDbResponse_default_instance_._instance,
 };
 const char descriptor_table_protodef_2pc_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
     protodesc_cold) = {
-    "\n\t2pc.proto\022\005twopc\"\007\n\005Empty\"\?\n\016CatchupRe"
-    "quest\022-\n\025lastCommitedBallotNum\030\001 \001(\0132\016.t"
-    "wopc.BallotG\"6\n\017CatchupResponse\022#\n\rcatch"
-    "upBlocks\030\001 \001(\0132\014.twopc.Block\"\"\n\016ConnectR"
-    "equest\022\020\n\010is_alive\030\001 \001(\010\"\"\n\017ConnectRespo"
-    "nse\022\017\n\007success\030\001 \001(\010\"p\n\017IntraTxnRequest\022"
-    "\016\n\006sender\030\001 \001(\t\022\020\n\010receiver\030\002 \001(\t\022\016\n\006amo"
-    "unt\030\003 \001(\003\022\026\n\016is_cross_shard\030\004 \001(\010\022\023\n\013hav"
-    "e_sender\030\005 \001(\010\"N\n\013Transaction\022\016\n\006sender\030"
-    "\001 \001(\t\022\020\n\010receiver\030\002 \001(\t\022\016\n\006amount\030\003 \001(\005\022"
-    "\r\n\005txnId\030\004 \001(\t\"1\n\005Block\022(\n\014transactions\030"
-    "\001 \003(\0132\022.twopc.Transaction\"\"\n\020IntraTxnRes"
-    "ponse\022\016\n\006status\030\001 \001(\t\"3\n\007BallotG\022\026\n\016sequ"
-    "enceNumber\030\001 \001(\t\022\020\n\010serverId\030\002 \001(\t\"g\n\023In"
-    "traPrepareRequest\022!\n\tballotNum\030\001 \001(\0132\016.t"
-    "wopc.BallotG\022-\n\025lastCommitedBallotNum\030\002 "
-    "\001(\0132\016.twopc.BallotG\"\373\001\n\024IntraPrepareResp"
-    "onse\022\021\n\tserver_id\030\001 \001(\t\022!\n\tballotNum\030\002 \001"
-    "(\0132\016.twopc.BallotG\022!\n\tacceptNum\030\003 \001(\0132\016."
-    "twopc.BallotG\022-\n\025lastCommitedBallotNum\030\004"
-    " \001(\0132\016.twopc.BallotG\022\025\n\rshouldCatchup\030\005 "
-    "\001(\010\022#\n\rcatchupBlocks\030\006 \001(\0132\014.twopc.Block"
-    "\022\037\n\tacceptVal\030\007 \001(\0132\014.twopc.Block\"Y\n\022Int"
-    "raAcceptRequest\022\016\n\006sender\030\001 \001(\t\022\020\n\010recei"
-    "ver\030\002 \001(\t\022!\n\tballotNum\030\003 \001(\0132\016.twopc.Bal"
-    "lotG\"%\n\023IntraAcceptResponse\022\016\n\006status\030\001 "
-    "\001(\t\"D\n\022IntraDecideRequest\022\013\n\003txn\030\001 \001(\t\022!"
-    "\n\tballotNum\030\002 \001(\0132\016.twopc.BallotG\"\025\n\023Int"
-    "raDecideResponse\"L\n\030CrossShardPrepareReq"
-    "uest\022\016\n\006sender\030\001 \001(\t\022\020\n\010receiver\030\002 \001(\t\022\016"
-    "\n\006amount\030\003 \001(\003\"D\n\031CrossShardPrepareRespo"
-    "nse\022\020\n\010prepared\030\001 \001(\010\022\025\n\rerror_message\030\002"
-    " \001(\t\"^\n\027CrossShardCommitRequest\022\021\n\tis_co"
-    "mmit\030\001 \001(\010\022\016\n\006sender\030\002 \001(\t\022\020\n\010receiver\030\003"
-    " \001(\t\022\016\n\006amount\030\004 \001(\003\"<\n\030CrossShardCommit"
-    "Response\022\017\n\007success\030\001 \001(\010\022\017\n\007message\030\002 \001"
-    "(\t2\272\004\n\014TwoPCService\022B\n\017ProcessTxnIntra\022\026"
-    ".twopc.IntraTxnRequest\032\027.twopc.IntraTxnR"
-    "esponse\022G\n\014IntraPrepare\022\032.twopc.IntraPre"
-    "pareRequest\032\033.twopc.IntraPrepareResponse"
-    "\022D\n\013IntraAccept\022\031.twopc.IntraAcceptReque"
-    "st\032\032.twopc.IntraAcceptResponse\022D\n\013IntraD"
-    "ecide\022\031.twopc.IntraDecideRequest\032\032.twopc"
-    ".IntraDecideResponse\0228\n\007Connect\022\025.twopc."
-    "ConnectRequest\032\026.twopc.ConnectResponse\0228"
-    "\n\007Catchup\022\025.twopc.CatchupRequest\032\026.twopc"
-    ".CatchupResponse\022O\n\nPrepareTxn\022\037.twopc.C"
-    "rossShardPrepareRequest\032 .twopc.CrossSha"
-    "rdPrepareResponse\022L\n\tCommitTxn\022\036.twopc.C"
-    "rossShardCommitRequest\032\037.twopc.CrossShar"
-    "dCommitResponseb\006proto3"
+    "\n\t2pc.proto\022\005twopc\032\033google/protobuf/empt"
+    "y.proto\"\007\n\005Empty\"\?\n\016CatchupRequest\022-\n\025la"
+    "stCommitedBallotNum\030\001 \001(\0132\016.twopc.Ballot"
+    "G\"6\n\017CatchupResponse\022#\n\rcatchupBlocks\030\001 "
+    "\001(\0132\014.twopc.Block\"\"\n\016ConnectRequest\022\020\n\010i"
+    "s_alive\030\001 \001(\010\"\"\n\017ConnectResponse\022\017\n\007succ"
+    "ess\030\001 \001(\010\"p\n\017IntraTxnRequest\022\016\n\006sender\030\001"
+    " \001(\t\022\020\n\010receiver\030\002 \001(\t\022\016\n\006amount\030\003 \001(\003\022\026"
+    "\n\016is_cross_shard\030\004 \001(\010\022\023\n\013have_sender\030\005 "
+    "\001(\010\"N\n\013Transaction\022\016\n\006sender\030\001 \001(\t\022\020\n\010re"
+    "ceiver\030\002 \001(\t\022\016\n\006amount\030\003 \001(\005\022\r\n\005txnId\030\004 "
+    "\001(\t\"1\n\005Block\022(\n\014transactions\030\001 \003(\0132\022.two"
+    "pc.Transaction\"\"\n\020IntraTxnResponse\022\016\n\006st"
+    "atus\030\001 \001(\t\"3\n\007BallotG\022\026\n\016sequenceNumber\030"
+    "\001 \001(\t\022\020\n\010serverId\030\002 \001(\t\"g\n\023IntraPrepareR"
+    "equest\022!\n\tballotNum\030\001 \001(\0132\016.twopc.Ballot"
+    "G\022-\n\025lastCommitedBallotNum\030\002 \001(\0132\016.twopc"
+    ".BallotG\"\373\001\n\024IntraPrepareResponse\022\021\n\tser"
+    "ver_id\030\001 \001(\t\022!\n\tballotNum\030\002 \001(\0132\016.twopc."
+    "BallotG\022!\n\tacceptNum\030\003 \001(\0132\016.twopc.Ballo"
+    "tG\022-\n\025lastCommitedBallotNum\030\004 \001(\0132\016.twop"
+    "c.BallotG\022\025\n\rshouldCatchup\030\005 \001(\010\022#\n\rcatc"
+    "hupBlocks\030\006 \001(\0132\014.twopc.Block\022\037\n\tacceptV"
+    "al\030\007 \001(\0132\014.twopc.Block\"Y\n\022IntraAcceptReq"
+    "uest\022\016\n\006sender\030\001 \001(\t\022\020\n\010receiver\030\002 \001(\t\022!"
+    "\n\tballotNum\030\003 \001(\0132\016.twopc.BallotG\"%\n\023Int"
+    "raAcceptResponse\022\016\n\006status\030\001 \001(\t\"f\n\022Intr"
+    "aDecideRequest\022\013\n\003txn\030\001 \001(\t\022!\n\tballotNum"
+    "\030\002 \001(\0132\016.twopc.BallotG\022\016\n\006sender\030\003 \001(\t\022\020"
+    "\n\010receiver\030\004 \001(\t\"\025\n\023IntraDecideResponse\""
+    "L\n\030CrossShardPrepareRequest\022\016\n\006sender\030\001 "
+    "\001(\t\022\020\n\010receiver\030\002 \001(\t\022\016\n\006amount\030\003 \001(\003\"D\n"
+    "\031CrossShardPrepareResponse\022\020\n\010prepared\030\001"
+    " \001(\010\022\025\n\rerror_message\030\002 \001(\t\"^\n\027CrossShar"
+    "dCommitRequest\022\021\n\tis_commit\030\001 \001(\010\022\016\n\006sen"
+    "der\030\002 \001(\t\022\020\n\010receiver\030\003 \001(\t\022\016\n\006amount\030\004 "
+    "\001(\003\"<\n\030CrossShardCommitResponse\022\017\n\007succe"
+    "ss\030\001 \001(\010\022\017\n\007message\030\002 \001(\t\"\020\n\016PrintDbRequ"
+    "est\"\037\n\017PrintDbResponse\022\014\n\004data\030\001 \001(\t2\373\004\n"
+    "\014TwoPCService\022B\n\017ProcessTxnIntra\022\026.twopc"
+    ".IntraTxnRequest\032\027.twopc.IntraTxnRespons"
+    "e\022G\n\014IntraPrepare\022\032.twopc.IntraPrepareRe"
+    "quest\032\033.twopc.IntraPrepareResponse\022D\n\013In"
+    "traAccept\022\031.twopc.IntraAcceptRequest\032\032.t"
+    "wopc.IntraAcceptResponse\022D\n\013IntraDecide\022"
+    "\031.twopc.IntraDecideRequest\032\032.twopc.Intra"
+    "DecideResponse\0228\n\007Connect\022\025.twopc.Connec"
+    "tRequest\032\026.twopc.ConnectResponse\0228\n\007Catc"
+    "hup\022\025.twopc.CatchupRequest\032\026.twopc.Catch"
+    "upResponse\022\?\n\016PrintDatastore\022\025.twopc.Pri"
+    "ntDbRequest\032\026.twopc.PrintDbResponse\022O\n\nP"
+    "repareTxn\022\037.twopc.CrossShardPrepareReque"
+    "st\032 .twopc.CrossShardPrepareResponse\022L\n\t"
+    "CommitTxn\022\036.twopc.CrossShardCommitReques"
+    "t\032\037.twopc.CrossShardCommitResponseb\006prot"
+    "o3"
+};
+static const ::_pbi::DescriptorTable* const descriptor_table_2pc_2eproto_deps[1] =
+    {
+        &::descriptor_table_google_2fprotobuf_2fempty_2eproto,
 };
 static ::absl::once_flag descriptor_table_2pc_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_2pc_2eproto = {
     false,
     false,
-    2023,
+    2202,
     descriptor_table_protodef_2pc_2eproto,
     "2pc.proto",
     &descriptor_table_2pc_2eproto_once,
-    nullptr,
-    0,
-    20,
+    descriptor_table_2pc_2eproto_deps,
+    1,
+    22,
     schemas,
     file_default_instances,
     TableStruct_2pc_2eproto::offsets,
@@ -4544,7 +4629,9 @@ inline PROTOBUF_NDEBUG_INLINE IntraDecideRequest::Impl_::Impl_(
     const Impl_& from, const ::twopc::IntraDecideRequest& from_msg)
       : _has_bits_{from._has_bits_},
         _cached_size_{0},
-        txn_(arena, from.txn_) {}
+        txn_(arena, from.txn_),
+        sender_(arena, from.sender_),
+        receiver_(arena, from.receiver_) {}
 
 IntraDecideRequest::IntraDecideRequest(
     ::google::protobuf::Arena* arena,
@@ -4570,7 +4657,9 @@ inline PROTOBUF_NDEBUG_INLINE IntraDecideRequest::Impl_::Impl_(
     ::google::protobuf::internal::InternalVisibility visibility,
     ::google::protobuf::Arena* arena)
       : _cached_size_{0},
-        txn_(arena) {}
+        txn_(arena),
+        sender_(arena),
+        receiver_(arena) {}
 
 inline void IntraDecideRequest::SharedCtor(::_pb::Arena* arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -4584,6 +4673,8 @@ IntraDecideRequest::~IntraDecideRequest() {
 inline void IntraDecideRequest::SharedDtor() {
   ABSL_DCHECK(GetArena() == nullptr);
   _impl_.txn_.Destroy();
+  _impl_.sender_.Destroy();
+  _impl_.receiver_.Destroy();
   delete _impl_.ballotnum_;
   _impl_.~Impl_();
 }
@@ -4617,15 +4708,15 @@ const ::google::protobuf::MessageLite::ClassData* IntraDecideRequest::GetClassDa
   return _class_data_.base();
 }
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::_pbi::TcParseTable<1, 2, 1, 36, 2> IntraDecideRequest::_table_ = {
+const ::_pbi::TcParseTable<2, 4, 1, 50, 2> IntraDecideRequest::_table_ = {
   {
     PROTOBUF_FIELD_OFFSET(IntraDecideRequest, _impl_._has_bits_),
     0, // no _extensions_
-    2, 8,  // max_field_number, fast_idx_mask
+    4, 24,  // max_field_number, fast_idx_mask
     offsetof(decltype(_table_), field_lookup_table),
-    4294967292,  // skipmap
+    4294967280,  // skipmap
     offsetof(decltype(_table_), field_entries),
-    2,  // num_field_entries
+    4,  // num_field_entries
     1,  // num_aux_entries
     offsetof(decltype(_table_), aux_entries),
     _class_data_.base(),
@@ -4635,12 +4726,18 @@ const ::_pbi::TcParseTable<1, 2, 1, 36, 2> IntraDecideRequest::_table_ = {
     ::_pbi::TcParser::GetTable<::twopc::IntraDecideRequest>(),  // to_prefetch
     #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
   }, {{
-    // .twopc.BallotG ballotNum = 2;
-    {::_pbi::TcParser::FastMtS1,
-     {18, 0, 0, PROTOBUF_FIELD_OFFSET(IntraDecideRequest, _impl_.ballotnum_)}},
+    // string receiver = 4;
+    {::_pbi::TcParser::FastUS1,
+     {34, 63, 0, PROTOBUF_FIELD_OFFSET(IntraDecideRequest, _impl_.receiver_)}},
     // string txn = 1;
     {::_pbi::TcParser::FastUS1,
      {10, 63, 0, PROTOBUF_FIELD_OFFSET(IntraDecideRequest, _impl_.txn_)}},
+    // .twopc.BallotG ballotNum = 2;
+    {::_pbi::TcParser::FastMtS1,
+     {18, 0, 0, PROTOBUF_FIELD_OFFSET(IntraDecideRequest, _impl_.ballotnum_)}},
+    // string sender = 3;
+    {::_pbi::TcParser::FastUS1,
+     {26, 63, 0, PROTOBUF_FIELD_OFFSET(IntraDecideRequest, _impl_.sender_)}},
   }}, {{
     65535, 65535
   }}, {{
@@ -4650,12 +4747,20 @@ const ::_pbi::TcParseTable<1, 2, 1, 36, 2> IntraDecideRequest::_table_ = {
     // .twopc.BallotG ballotNum = 2;
     {PROTOBUF_FIELD_OFFSET(IntraDecideRequest, _impl_.ballotnum_), _Internal::kHasBitsOffset + 0, 0,
     (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    // string sender = 3;
+    {PROTOBUF_FIELD_OFFSET(IntraDecideRequest, _impl_.sender_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // string receiver = 4;
+    {PROTOBUF_FIELD_OFFSET(IntraDecideRequest, _impl_.receiver_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
   }}, {{
     {::_pbi::TcParser::GetTable<::twopc::BallotG>()},
   }}, {{
-    "\30\3\0\0\0\0\0\0"
+    "\30\3\0\6\10\0\0\0"
     "twopc.IntraDecideRequest"
     "txn"
+    "sender"
+    "receiver"
   }},
 };
 
@@ -4667,6 +4772,8 @@ PROTOBUF_NOINLINE void IntraDecideRequest::Clear() {
   (void) cached_has_bits;
 
   _impl_.txn_.ClearToEmpty();
+  _impl_.sender_.ClearToEmpty();
+  _impl_.receiver_.ClearToEmpty();
   cached_has_bits = _impl_._has_bits_[0];
   if (cached_has_bits & 0x00000001u) {
     ABSL_DCHECK(_impl_.ballotnum_ != nullptr);
@@ -4707,6 +4814,22 @@ PROTOBUF_NOINLINE void IntraDecideRequest::Clear() {
                 stream);
           }
 
+          // string sender = 3;
+          if (!this_._internal_sender().empty()) {
+            const std::string& _s = this_._internal_sender();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "twopc.IntraDecideRequest.sender");
+            target = stream->WriteStringMaybeAliased(3, _s, target);
+          }
+
+          // string receiver = 4;
+          if (!this_._internal_receiver().empty()) {
+            const std::string& _s = this_._internal_receiver();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "twopc.IntraDecideRequest.receiver");
+            target = stream->WriteStringMaybeAliased(4, _s, target);
+          }
+
           if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
             target =
                 ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -4737,6 +4860,16 @@ PROTOBUF_NOINLINE void IntraDecideRequest::Clear() {
               total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                               this_._internal_txn());
             }
+            // string sender = 3;
+            if (!this_._internal_sender().empty()) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_sender());
+            }
+            // string receiver = 4;
+            if (!this_._internal_receiver().empty()) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_receiver());
+            }
           }
            {
             // .twopc.BallotG ballotNum = 2;
@@ -4762,6 +4895,12 @@ void IntraDecideRequest::MergeImpl(::google::protobuf::MessageLite& to_msg, cons
 
   if (!from._internal_txn().empty()) {
     _this->_internal_set_txn(from._internal_txn());
+  }
+  if (!from._internal_sender().empty()) {
+    _this->_internal_set_sender(from._internal_sender());
+  }
+  if (!from._internal_receiver().empty()) {
+    _this->_internal_set_receiver(from._internal_receiver());
   }
   cached_has_bits = from._impl_._has_bits_[0];
   if (cached_has_bits & 0x00000001u) {
@@ -4792,6 +4931,8 @@ void IntraDecideRequest::InternalSwap(IntraDecideRequest* PROTOBUF_RESTRICT othe
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.txn_, &other->_impl_.txn_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.sender_, &other->_impl_.sender_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.receiver_, &other->_impl_.receiver_, arena);
   swap(_impl_.ballotnum_, other->_impl_.ballotnum_);
 }
 
@@ -5981,6 +6122,325 @@ void CrossShardCommitResponse::InternalSwap(CrossShardCommitResponse* PROTOBUF_R
 }
 
 ::google::protobuf::Metadata CrossShardCommitResponse::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class PrintDbRequest::_Internal {
+ public:
+};
+
+PrintDbRequest::PrintDbRequest(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::internal::ZeroFieldsBase(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::internal::ZeroFieldsBase(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  // @@protoc_insertion_point(arena_constructor:twopc.PrintDbRequest)
+}
+PrintDbRequest::PrintDbRequest(
+    ::google::protobuf::Arena* arena,
+    const PrintDbRequest& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::internal::ZeroFieldsBase(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::internal::ZeroFieldsBase(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  PrintDbRequest* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+
+  // @@protoc_insertion_point(copy_constructor:twopc.PrintDbRequest)
+}
+
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::MessageLite::ClassDataFull
+    PrintDbRequest::_class_data_ = {
+        ::google::protobuf::internal::ZeroFieldsBase::ClassData{
+            &_PrintDbRequest_default_instance_._instance,
+            &_table_.header,
+            nullptr,  // OnDemandRegisterArenaDtor
+            nullptr,  // IsInitialized
+            &PrintDbRequest::MergeImpl,
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+            ::google::protobuf::internal::ZeroFieldsBase::GetDeleteImpl<PrintDbRequest>(),
+            ::google::protobuf::internal::ZeroFieldsBase::GetNewImpl<PrintDbRequest>(),
+            ::google::protobuf::internal::ZeroFieldsBase::GetClearImpl<PrintDbRequest>(), &PrintDbRequest::ByteSizeLong,
+                &PrintDbRequest::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+            PROTOBUF_FIELD_OFFSET(PrintDbRequest, _impl_._cached_size_),
+            false,
+        },
+        &PrintDbRequest::kDescriptorMethods,
+        &descriptor_table_2pc_2eproto,
+        nullptr,  // tracker
+};
+const ::google::protobuf::MessageLite::ClassData* PrintDbRequest::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<0, 0, 0, 0, 2> PrintDbRequest::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    0, 0,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967295,  // skipmap
+    offsetof(decltype(_table_), field_names),  // no field_entries
+    0,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::twopc::PrintDbRequest>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    {::_pbi::TcParser::MiniParse, {}},
+  }}, {{
+    65535, 65535
+  }},
+  // no field_entries, or aux_entries
+  {{
+  }},
+};
+
+
+
+
+
+
+
+
+::google::protobuf::Metadata PrintDbRequest::GetMetadata() const {
+  return ::google::protobuf::internal::ZeroFieldsBase::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class PrintDbResponse::_Internal {
+ public:
+};
+
+PrintDbResponse::PrintDbResponse(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:twopc.PrintDbResponse)
+}
+inline PROTOBUF_NDEBUG_INLINE PrintDbResponse::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from, const ::twopc::PrintDbResponse& from_msg)
+      : data_(arena, from.data_),
+        _cached_size_{0} {}
+
+PrintDbResponse::PrintDbResponse(
+    ::google::protobuf::Arena* arena,
+    const PrintDbResponse& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  PrintDbResponse* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+
+  // @@protoc_insertion_point(copy_constructor:twopc.PrintDbResponse)
+}
+inline PROTOBUF_NDEBUG_INLINE PrintDbResponse::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : data_(arena),
+        _cached_size_{0} {}
+
+inline void PrintDbResponse::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+}
+PrintDbResponse::~PrintDbResponse() {
+  // @@protoc_insertion_point(destructor:twopc.PrintDbResponse)
+  _internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  SharedDtor();
+}
+inline void PrintDbResponse::SharedDtor() {
+  ABSL_DCHECK(GetArena() == nullptr);
+  _impl_.data_.Destroy();
+  _impl_.~Impl_();
+}
+
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::MessageLite::ClassDataFull
+    PrintDbResponse::_class_data_ = {
+        ::google::protobuf::Message::ClassData{
+            &_PrintDbResponse_default_instance_._instance,
+            &_table_.header,
+            nullptr,  // OnDemandRegisterArenaDtor
+            nullptr,  // IsInitialized
+            &PrintDbResponse::MergeImpl,
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+            ::google::protobuf::Message::GetDeleteImpl<PrintDbResponse>(),
+            ::google::protobuf::Message::GetNewImpl<PrintDbResponse>(),
+            ::google::protobuf::Message::GetClearImpl<PrintDbResponse>(), &PrintDbResponse::ByteSizeLong,
+                &PrintDbResponse::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+            PROTOBUF_FIELD_OFFSET(PrintDbResponse, _impl_._cached_size_),
+            false,
+        },
+        &PrintDbResponse::kDescriptorMethods,
+        &descriptor_table_2pc_2eproto,
+        nullptr,  // tracker
+};
+const ::google::protobuf::MessageLite::ClassData* PrintDbResponse::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<0, 1, 0, 34, 2> PrintDbResponse::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    1, 0,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967294,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    1,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::twopc::PrintDbResponse>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    // string data = 1;
+    {::_pbi::TcParser::FastUS1,
+     {10, 63, 0, PROTOBUF_FIELD_OFFSET(PrintDbResponse, _impl_.data_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // string data = 1;
+    {PROTOBUF_FIELD_OFFSET(PrintDbResponse, _impl_.data_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+  }},
+  // no aux_entries
+  {{
+    "\25\4\0\0\0\0\0\0"
+    "twopc.PrintDbResponse"
+    "data"
+  }},
+};
+
+PROTOBUF_NOINLINE void PrintDbResponse::Clear() {
+// @@protoc_insertion_point(message_clear_start:twopc.PrintDbResponse)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  _impl_.data_.ClearToEmpty();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* PrintDbResponse::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const PrintDbResponse& this_ = static_cast<const PrintDbResponse&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* PrintDbResponse::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const PrintDbResponse& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:twopc.PrintDbResponse)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          // string data = 1;
+          if (!this_._internal_data().empty()) {
+            const std::string& _s = this_._internal_data();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "twopc.PrintDbResponse.data");
+            target = stream->WriteStringMaybeAliased(1, _s, target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:twopc.PrintDbResponse)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t PrintDbResponse::ByteSizeLong(const MessageLite& base) {
+          const PrintDbResponse& this_ = static_cast<const PrintDbResponse&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t PrintDbResponse::ByteSizeLong() const {
+          const PrintDbResponse& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:twopc.PrintDbResponse)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+           {
+            // string data = 1;
+            if (!this_._internal_data().empty()) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_data());
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void PrintDbResponse::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<PrintDbResponse*>(&to_msg);
+  auto& from = static_cast<const PrintDbResponse&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:twopc.PrintDbResponse)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (!from._internal_data().empty()) {
+    _this->_internal_set_data(from._internal_data());
+  }
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void PrintDbResponse::CopyFrom(const PrintDbResponse& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:twopc.PrintDbResponse)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void PrintDbResponse::InternalSwap(PrintDbResponse* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.data_, &other->_impl_.data_, arena);
+}
+
+::google::protobuf::Metadata PrintDbResponse::GetMetadata() const {
   return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
 }
 // @@protoc_insertion_point(namespace_scope)

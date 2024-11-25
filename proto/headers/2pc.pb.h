@@ -29,6 +29,7 @@
 #include "google/protobuf/repeated_field.h"  // IWYU pragma: export
 #include "google/protobuf/extension_set.h"  // IWYU pragma: export
 #include "google/protobuf/unknown_field_set.h"
+#include "google/protobuf/empty.pb.h"
 // @@protoc_insertion_point(includes)
 
 // Must be included last.
@@ -108,6 +109,12 @@ extern IntraTxnRequestDefaultTypeInternal _IntraTxnRequest_default_instance_;
 class IntraTxnResponse;
 struct IntraTxnResponseDefaultTypeInternal;
 extern IntraTxnResponseDefaultTypeInternal _IntraTxnResponse_default_instance_;
+class PrintDbRequest;
+struct PrintDbRequestDefaultTypeInternal;
+extern PrintDbRequestDefaultTypeInternal _PrintDbRequest_default_instance_;
+class PrintDbResponse;
+struct PrintDbResponseDefaultTypeInternal;
+extern PrintDbResponseDefaultTypeInternal _PrintDbResponse_default_instance_;
 class Transaction;
 struct TransactionDefaultTypeInternal;
 extern TransactionDefaultTypeInternal _Transaction_default_instance_;
@@ -362,6 +369,343 @@ class Transaction final : public ::google::protobuf::Message
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
+  friend struct ::TableStruct_2pc_2eproto;
+};
+// -------------------------------------------------------------------
+
+class PrintDbResponse final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:twopc.PrintDbResponse) */ {
+ public:
+  inline PrintDbResponse() : PrintDbResponse(nullptr) {}
+  ~PrintDbResponse() PROTOBUF_FINAL;
+  template <typename = void>
+  explicit PROTOBUF_CONSTEXPR PrintDbResponse(
+      ::google::protobuf::internal::ConstantInitialized);
+
+  inline PrintDbResponse(const PrintDbResponse& from) : PrintDbResponse(nullptr, from) {}
+  inline PrintDbResponse(PrintDbResponse&& from) noexcept
+      : PrintDbResponse(nullptr, std::move(from)) {}
+  inline PrintDbResponse& operator=(const PrintDbResponse& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline PrintDbResponse& operator=(PrintDbResponse&& from) noexcept {
+    if (this == &from) return *this;
+    if (GetArena() == from.GetArena()
+#ifdef PROTOBUF_FORCE_COPY_IN_MOVE
+        && GetArena() != nullptr
+#endif  // !PROTOBUF_FORCE_COPY_IN_MOVE
+    ) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  inline ::google::protobuf::UnknownFieldSet* mutable_unknown_fields()
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  static const ::google::protobuf::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::google::protobuf::Descriptor* GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::google::protobuf::Reflection* GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  static const PrintDbResponse& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const PrintDbResponse* internal_default_instance() {
+    return reinterpret_cast<const PrintDbResponse*>(
+        &_PrintDbResponse_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages = 21;
+  friend void swap(PrintDbResponse& a, PrintDbResponse& b) { a.Swap(&b); }
+  inline void Swap(PrintDbResponse* other) {
+    if (other == this) return;
+#ifdef PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetArena() != nullptr && GetArena() == other->GetArena()) {
+#else   // PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetArena() == other->GetArena()) {
+#endif  // !PROTOBUF_FORCE_COPY_IN_SWAP
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(PrintDbResponse* other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  PrintDbResponse* New(::google::protobuf::Arena* arena = nullptr) const PROTOBUF_FINAL {
+    return ::google::protobuf::Message::DefaultConstruct<PrintDbResponse>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const PrintDbResponse& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const PrintDbResponse& from) { PrintDbResponse::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(
+      ::google::protobuf::MessageLite& to_msg,
+      const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  static ::uint8_t* _InternalSerialize(
+      const MessageLite& msg, ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream);
+
+  public:
+  ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  ::size_t ByteSizeLong() const final;
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  int GetCachedSize() const { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* arena);
+  void SharedDtor();
+  void InternalSwap(PrintDbResponse* other);
+ private:
+  friend class ::google::protobuf::internal::AnyMetadata;
+  static ::absl::string_view FullMessageName() { return "twopc.PrintDbResponse"; }
+
+ protected:
+  explicit PrintDbResponse(::google::protobuf::Arena* arena);
+  PrintDbResponse(::google::protobuf::Arena* arena, const PrintDbResponse& from);
+  PrintDbResponse(::google::protobuf::Arena* arena, PrintDbResponse&& from) noexcept
+      : PrintDbResponse(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::Message::ClassData* GetClassData() const PROTOBUF_FINAL;
+  static const ::google::protobuf::Message::ClassDataFull _class_data_;
+
+ public:
+  ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kDataFieldNumber = 1,
+  };
+  // string data = 1;
+  void clear_data() ;
+  const std::string& data() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_data(Arg_&& arg, Args_... args);
+  std::string* mutable_data();
+  PROTOBUF_NODISCARD std::string* release_data();
+  void set_allocated_data(std::string* value);
+
+  private:
+  const std::string& _internal_data() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_data(
+      const std::string& value);
+  std::string* _internal_mutable_data();
+
+  public:
+  // @@protoc_insertion_point(class_scope:twopc.PrintDbResponse)
+ private:
+  class _Internal;
+  friend class ::google::protobuf::internal::TcParser;
+  static const ::google::protobuf::internal::TcParseTable<
+      0, 1, 0,
+      34, 2>
+      _table_;
+
+  static constexpr const void* _raw_default_instance_ =
+      &_PrintDbResponse_default_instance_;
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(
+        ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena);
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena, const Impl_& from,
+                          const PrintDbResponse& from_msg);
+    ::google::protobuf::internal::ArenaStringPtr data_;
+    mutable ::google::protobuf::internal::CachedSize _cached_size_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_2pc_2eproto;
+};
+// -------------------------------------------------------------------
+
+class PrintDbRequest final : public ::google::protobuf::internal::ZeroFieldsBase
+/* @@protoc_insertion_point(class_definition:twopc.PrintDbRequest) */ {
+ public:
+  inline PrintDbRequest() : PrintDbRequest(nullptr) {}
+  template <typename = void>
+  explicit PROTOBUF_CONSTEXPR PrintDbRequest(
+      ::google::protobuf::internal::ConstantInitialized);
+
+  inline PrintDbRequest(const PrintDbRequest& from) : PrintDbRequest(nullptr, from) {}
+  inline PrintDbRequest(PrintDbRequest&& from) noexcept
+      : PrintDbRequest(nullptr, std::move(from)) {}
+  inline PrintDbRequest& operator=(const PrintDbRequest& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline PrintDbRequest& operator=(PrintDbRequest&& from) noexcept {
+    if (this == &from) return *this;
+    if (GetArena() == from.GetArena()
+#ifdef PROTOBUF_FORCE_COPY_IN_MOVE
+        && GetArena() != nullptr
+#endif  // !PROTOBUF_FORCE_COPY_IN_MOVE
+    ) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  inline ::google::protobuf::UnknownFieldSet* mutable_unknown_fields()
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  static const ::google::protobuf::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::google::protobuf::Descriptor* GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::google::protobuf::Reflection* GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  static const PrintDbRequest& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const PrintDbRequest* internal_default_instance() {
+    return reinterpret_cast<const PrintDbRequest*>(
+        &_PrintDbRequest_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages = 20;
+  friend void swap(PrintDbRequest& a, PrintDbRequest& b) { a.Swap(&b); }
+  inline void Swap(PrintDbRequest* other) {
+    if (other == this) return;
+#ifdef PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetArena() != nullptr && GetArena() == other->GetArena()) {
+#else   // PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetArena() == other->GetArena()) {
+#endif  // !PROTOBUF_FORCE_COPY_IN_SWAP
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(PrintDbRequest* other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  PrintDbRequest* New(::google::protobuf::Arena* arena = nullptr) const PROTOBUF_FINAL {
+    return ::google::protobuf::internal::ZeroFieldsBase::DefaultConstruct<PrintDbRequest>(arena);
+  }
+  using ::google::protobuf::internal::ZeroFieldsBase::CopyFrom;
+  inline void CopyFrom(const PrintDbRequest& from) {
+    ::google::protobuf::internal::ZeroFieldsBase::CopyImpl(*this, from);
+  }
+  using ::google::protobuf::internal::ZeroFieldsBase::MergeFrom;
+  void MergeFrom(const PrintDbRequest& from) {
+    ::google::protobuf::internal::ZeroFieldsBase::MergeImpl(*this, from);
+  }
+
+  public:
+  bool IsInitialized() const {
+    return true;
+  }
+ private:
+  friend class ::google::protobuf::internal::AnyMetadata;
+  static ::absl::string_view FullMessageName() { return "twopc.PrintDbRequest"; }
+
+ protected:
+  explicit PrintDbRequest(::google::protobuf::Arena* arena);
+  PrintDbRequest(::google::protobuf::Arena* arena, const PrintDbRequest& from);
+  PrintDbRequest(::google::protobuf::Arena* arena, PrintDbRequest&& from) noexcept
+      : PrintDbRequest(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ZeroFieldsBase::ClassData* GetClassData() const PROTOBUF_FINAL;
+  static const ::google::protobuf::internal::ZeroFieldsBase::ClassDataFull _class_data_;
+
+ public:
+  ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  // @@protoc_insertion_point(class_scope:twopc.PrintDbRequest)
+ private:
+  class _Internal;
+  friend class ::google::protobuf::internal::TcParser;
+  static const ::google::protobuf::internal::TcParseTable<
+      0, 0, 0,
+      0, 2>
+      _table_;
+
+  static constexpr const void* _raw_default_instance_ =
+      &_PrintDbRequest_default_instance_;
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(
+        ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena);
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena, const Impl_& from,
+                          const PrintDbRequest& from_msg);
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
   friend struct ::TableStruct_2pc_2eproto;
 };
 // -------------------------------------------------------------------
@@ -3101,6 +3445,8 @@ class IntraDecideRequest final : public ::google::protobuf::Message
   // accessors -------------------------------------------------------
   enum : int {
     kTxnFieldNumber = 1,
+    kSenderFieldNumber = 3,
+    kReceiverFieldNumber = 4,
     kBallotNumFieldNumber = 2,
   };
   // string txn = 1;
@@ -3117,6 +3463,38 @@ class IntraDecideRequest final : public ::google::protobuf::Message
   inline PROTOBUF_ALWAYS_INLINE void _internal_set_txn(
       const std::string& value);
   std::string* _internal_mutable_txn();
+
+  public:
+  // string sender = 3;
+  void clear_sender() ;
+  const std::string& sender() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_sender(Arg_&& arg, Args_... args);
+  std::string* mutable_sender();
+  PROTOBUF_NODISCARD std::string* release_sender();
+  void set_allocated_sender(std::string* value);
+
+  private:
+  const std::string& _internal_sender() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_sender(
+      const std::string& value);
+  std::string* _internal_mutable_sender();
+
+  public:
+  // string receiver = 4;
+  void clear_receiver() ;
+  const std::string& receiver() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_receiver(Arg_&& arg, Args_... args);
+  std::string* mutable_receiver();
+  PROTOBUF_NODISCARD std::string* release_receiver();
+  void set_allocated_receiver(std::string* value);
+
+  private:
+  const std::string& _internal_receiver() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_receiver(
+      const std::string& value);
+  std::string* _internal_mutable_receiver();
 
   public:
   // .twopc.BallotG ballotNum = 2;
@@ -3139,8 +3517,8 @@ class IntraDecideRequest final : public ::google::protobuf::Message
   class _Internal;
   friend class ::google::protobuf::internal::TcParser;
   static const ::google::protobuf::internal::TcParseTable<
-      1, 2, 1,
-      36, 2>
+      2, 4, 1,
+      50, 2>
       _table_;
 
   static constexpr const void* _raw_default_instance_ =
@@ -3163,6 +3541,8 @@ class IntraDecideRequest final : public ::google::protobuf::Message
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     mutable ::google::protobuf::internal::CachedSize _cached_size_;
     ::google::protobuf::internal::ArenaStringPtr txn_;
+    ::google::protobuf::internal::ArenaStringPtr sender_;
+    ::google::protobuf::internal::ArenaStringPtr receiver_;
     ::twopc::BallotG* ballotnum_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
@@ -6256,6 +6636,106 @@ inline void IntraDecideRequest::set_allocated_ballotnum(::twopc::BallotG* value)
   // @@protoc_insertion_point(field_set_allocated:twopc.IntraDecideRequest.ballotNum)
 }
 
+// string sender = 3;
+inline void IntraDecideRequest::clear_sender() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.sender_.ClearToEmpty();
+}
+inline const std::string& IntraDecideRequest::sender() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:twopc.IntraDecideRequest.sender)
+  return _internal_sender();
+}
+template <typename Arg_, typename... Args_>
+inline PROTOBUF_ALWAYS_INLINE void IntraDecideRequest::set_sender(Arg_&& arg,
+                                                     Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.sender_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:twopc.IntraDecideRequest.sender)
+}
+inline std::string* IntraDecideRequest::mutable_sender() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::string* _s = _internal_mutable_sender();
+  // @@protoc_insertion_point(field_mutable:twopc.IntraDecideRequest.sender)
+  return _s;
+}
+inline const std::string& IntraDecideRequest::_internal_sender() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.sender_.Get();
+}
+inline void IntraDecideRequest::_internal_set_sender(const std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.sender_.Set(value, GetArena());
+}
+inline std::string* IntraDecideRequest::_internal_mutable_sender() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.sender_.Mutable( GetArena());
+}
+inline std::string* IntraDecideRequest::release_sender() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:twopc.IntraDecideRequest.sender)
+  return _impl_.sender_.Release();
+}
+inline void IntraDecideRequest::set_allocated_sender(std::string* value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.sender_.SetAllocated(value, GetArena());
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+        if (_impl_.sender_.IsDefault()) {
+          _impl_.sender_.Set("", GetArena());
+        }
+  #endif  // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  // @@protoc_insertion_point(field_set_allocated:twopc.IntraDecideRequest.sender)
+}
+
+// string receiver = 4;
+inline void IntraDecideRequest::clear_receiver() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.receiver_.ClearToEmpty();
+}
+inline const std::string& IntraDecideRequest::receiver() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:twopc.IntraDecideRequest.receiver)
+  return _internal_receiver();
+}
+template <typename Arg_, typename... Args_>
+inline PROTOBUF_ALWAYS_INLINE void IntraDecideRequest::set_receiver(Arg_&& arg,
+                                                     Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.receiver_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:twopc.IntraDecideRequest.receiver)
+}
+inline std::string* IntraDecideRequest::mutable_receiver() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::string* _s = _internal_mutable_receiver();
+  // @@protoc_insertion_point(field_mutable:twopc.IntraDecideRequest.receiver)
+  return _s;
+}
+inline const std::string& IntraDecideRequest::_internal_receiver() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.receiver_.Get();
+}
+inline void IntraDecideRequest::_internal_set_receiver(const std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.receiver_.Set(value, GetArena());
+}
+inline std::string* IntraDecideRequest::_internal_mutable_receiver() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.receiver_.Mutable( GetArena());
+}
+inline std::string* IntraDecideRequest::release_receiver() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:twopc.IntraDecideRequest.receiver)
+  return _impl_.receiver_.Release();
+}
+inline void IntraDecideRequest::set_allocated_receiver(std::string* value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.receiver_.SetAllocated(value, GetArena());
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+        if (_impl_.receiver_.IsDefault()) {
+          _impl_.receiver_.Set("", GetArena());
+        }
+  #endif  // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  // @@protoc_insertion_point(field_set_allocated:twopc.IntraDecideRequest.receiver)
+}
+
 // -------------------------------------------------------------------
 
 // IntraDecideResponse
@@ -6684,6 +7164,64 @@ inline void CrossShardCommitResponse::set_allocated_message(std::string* value) 
         }
   #endif  // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   // @@protoc_insertion_point(field_set_allocated:twopc.CrossShardCommitResponse.message)
+}
+
+// -------------------------------------------------------------------
+
+// PrintDbRequest
+
+// -------------------------------------------------------------------
+
+// PrintDbResponse
+
+// string data = 1;
+inline void PrintDbResponse::clear_data() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.data_.ClearToEmpty();
+}
+inline const std::string& PrintDbResponse::data() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:twopc.PrintDbResponse.data)
+  return _internal_data();
+}
+template <typename Arg_, typename... Args_>
+inline PROTOBUF_ALWAYS_INLINE void PrintDbResponse::set_data(Arg_&& arg,
+                                                     Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.data_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:twopc.PrintDbResponse.data)
+}
+inline std::string* PrintDbResponse::mutable_data() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::string* _s = _internal_mutable_data();
+  // @@protoc_insertion_point(field_mutable:twopc.PrintDbResponse.data)
+  return _s;
+}
+inline const std::string& PrintDbResponse::_internal_data() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.data_.Get();
+}
+inline void PrintDbResponse::_internal_set_data(const std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.data_.Set(value, GetArena());
+}
+inline std::string* PrintDbResponse::_internal_mutable_data() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.data_.Mutable( GetArena());
+}
+inline std::string* PrintDbResponse::release_data() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:twopc.PrintDbResponse.data)
+  return _impl_.data_.Release();
+}
+inline void PrintDbResponse::set_allocated_data(std::string* value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.data_.SetAllocated(value, GetArena());
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+        if (_impl_.data_.IsDefault()) {
+          _impl_.data_.Set("", GetArena());
+        }
+  #endif  // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  // @@protoc_insertion_point(field_set_allocated:twopc.PrintDbResponse.data)
 }
 
 #ifdef __GNUC__

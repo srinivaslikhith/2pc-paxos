@@ -8,11 +8,15 @@
 #include <map>
 #include <list>
 #include <set>
+#include <sstream>      // For stringstream
+#include <iomanip>
 #include <bsoncxx/builder/basic/document.hpp>
 #include <bsoncxx/builder/basic/kvp.hpp>
 #include <bsoncxx/json.hpp>
 #include "config.h"
 #include <bsoncxx/types.hpp>
+#include <iostream>
+#include <shared_mutex>
 using bsoncxx::builder::basic::kvp;
 
 struct Transaction{
@@ -59,6 +63,43 @@ public:
     int server_id_;
     int num_clusters_;
     int servers_per_cluster_;
+
+    mutable std::shared_mutex txn_mutex;
+
+    void addTransaction(const Transaction& txn) {
+        std::unique_lock<std::shared_mutex> lock(txn_mutex);
+        transactionBlocks.push_back(txn);
+    }
+    std::string getTransactionHistory() const {
+        std::shared_lock<std::shared_mutex> lock(txn_mutex);
+        std::stringstream ss;
+        ss << std::setw(8) << "Sender" 
+           << std::setw(8) << "Recv" 
+           << std::setw(8) << "Amount" << "\n";
+        ss << std::string(24, '-') << "\n";
+
+        for (const auto& txn : transactionBlocks) {
+            ss << std::setw(8) << txn.sender 
+               << std::setw(8) << txn.receiver 
+               << std::setw(8) << txn.amount << "\n";
+        }
+        return ss.str();
+    }
+    void removeTransaction(const std::string& sender, const std::string& receiver, int amount) {
+    std::unique_lock<std::shared_mutex> lock(txn_mutex);
+    
+    auto it = std::find_if(transactionBlocks.begin(), 
+                          transactionBlocks.end(),
+                          [&](const Transaction& txn) {
+                              return txn.sender == sender &&
+                                     txn.receiver == receiver &&
+                                     txn.amount == amount;
+                          });
+    
+    if (it != transactionBlocks.end()) {
+        transactionBlocks.erase(it);
+    }
+}
     
     std::string generateCollectionName();
 };

@@ -28,6 +28,7 @@ static const char* TwoPCService_method_names[] = {
   "/twopc.TwoPCService/IntraDecide",
   "/twopc.TwoPCService/Connect",
   "/twopc.TwoPCService/Catchup",
+  "/twopc.TwoPCService/PrintDatastore",
   "/twopc.TwoPCService/PrepareTxn",
   "/twopc.TwoPCService/CommitTxn",
 };
@@ -45,8 +46,9 @@ TwoPCService::Stub::Stub(const std::shared_ptr< ::grpc::ChannelInterface>& chann
   , rpcmethod_IntraDecide_(TwoPCService_method_names[3], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
   , rpcmethod_Connect_(TwoPCService_method_names[4], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
   , rpcmethod_Catchup_(TwoPCService_method_names[5], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_PrepareTxn_(TwoPCService_method_names[6], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_CommitTxn_(TwoPCService_method_names[7], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_PrintDatastore_(TwoPCService_method_names[6], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_PrepareTxn_(TwoPCService_method_names[7], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_CommitTxn_(TwoPCService_method_names[8], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
   {}
 
 ::grpc::Status TwoPCService::Stub::ProcessTxnIntra(::grpc::ClientContext* context, const ::twopc::IntraTxnRequest& request, ::twopc::IntraTxnResponse* response) {
@@ -187,6 +189,29 @@ void TwoPCService::Stub::async::Catchup(::grpc::ClientContext* context, const ::
   return result;
 }
 
+::grpc::Status TwoPCService::Stub::PrintDatastore(::grpc::ClientContext* context, const ::twopc::PrintDbRequest& request, ::twopc::PrintDbResponse* response) {
+  return ::grpc::internal::BlockingUnaryCall< ::twopc::PrintDbRequest, ::twopc::PrintDbResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_PrintDatastore_, context, request, response);
+}
+
+void TwoPCService::Stub::async::PrintDatastore(::grpc::ClientContext* context, const ::twopc::PrintDbRequest* request, ::twopc::PrintDbResponse* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::twopc::PrintDbRequest, ::twopc::PrintDbResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_PrintDatastore_, context, request, response, std::move(f));
+}
+
+void TwoPCService::Stub::async::PrintDatastore(::grpc::ClientContext* context, const ::twopc::PrintDbRequest* request, ::twopc::PrintDbResponse* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_PrintDatastore_, context, request, response, reactor);
+}
+
+::grpc::ClientAsyncResponseReader< ::twopc::PrintDbResponse>* TwoPCService::Stub::PrepareAsyncPrintDatastoreRaw(::grpc::ClientContext* context, const ::twopc::PrintDbRequest& request, ::grpc::CompletionQueue* cq) {
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::twopc::PrintDbResponse, ::twopc::PrintDbRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_PrintDatastore_, context, request);
+}
+
+::grpc::ClientAsyncResponseReader< ::twopc::PrintDbResponse>* TwoPCService::Stub::AsyncPrintDatastoreRaw(::grpc::ClientContext* context, const ::twopc::PrintDbRequest& request, ::grpc::CompletionQueue* cq) {
+  auto* result =
+    this->PrepareAsyncPrintDatastoreRaw(context, request, cq);
+  result->StartCall();
+  return result;
+}
+
 ::grpc::Status TwoPCService::Stub::PrepareTxn(::grpc::ClientContext* context, const ::twopc::CrossShardPrepareRequest& request, ::twopc::CrossShardPrepareResponse* response) {
   return ::grpc::internal::BlockingUnaryCall< ::twopc::CrossShardPrepareRequest, ::twopc::CrossShardPrepareResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_PrepareTxn_, context, request, response);
 }
@@ -297,6 +322,16 @@ TwoPCService::Service::Service() {
   AddMethod(new ::grpc::internal::RpcServiceMethod(
       TwoPCService_method_names[6],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
+      new ::grpc::internal::RpcMethodHandler< TwoPCService::Service, ::twopc::PrintDbRequest, ::twopc::PrintDbResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
+          [](TwoPCService::Service* service,
+             ::grpc::ServerContext* ctx,
+             const ::twopc::PrintDbRequest* req,
+             ::twopc::PrintDbResponse* resp) {
+               return service->PrintDatastore(ctx, req, resp);
+             }, this)));
+  AddMethod(new ::grpc::internal::RpcServiceMethod(
+      TwoPCService_method_names[7],
+      ::grpc::internal::RpcMethod::NORMAL_RPC,
       new ::grpc::internal::RpcMethodHandler< TwoPCService::Service, ::twopc::CrossShardPrepareRequest, ::twopc::CrossShardPrepareResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](TwoPCService::Service* service,
              ::grpc::ServerContext* ctx,
@@ -305,7 +340,7 @@ TwoPCService::Service::Service() {
                return service->PrepareTxn(ctx, req, resp);
              }, this)));
   AddMethod(new ::grpc::internal::RpcServiceMethod(
-      TwoPCService_method_names[7],
+      TwoPCService_method_names[8],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
       new ::grpc::internal::RpcMethodHandler< TwoPCService::Service, ::twopc::CrossShardCommitRequest, ::twopc::CrossShardCommitResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](TwoPCService::Service* service,
@@ -355,6 +390,13 @@ TwoPCService::Service::~Service() {
 }
 
 ::grpc::Status TwoPCService::Service::Catchup(::grpc::ServerContext* context, const ::twopc::CatchupRequest* request, ::twopc::CatchupResponse* response) {
+  (void) context;
+  (void) request;
+  (void) response;
+  return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+}
+
+::grpc::Status TwoPCService::Service::PrintDatastore(::grpc::ServerContext* context, const ::twopc::PrintDbRequest* request, ::twopc::PrintDbResponse* response) {
   (void) context;
   (void) request;
   (void) response;

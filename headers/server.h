@@ -39,6 +39,7 @@ public:
     
     grpc::Status Connect(grpc::ServerContext* context, const twopc::ConnectRequest* request, twopc::ConnectResponse* response) override;
     grpc::Status Catchup(grpc::ServerContext* context, const twopc::CatchupRequest* request, twopc::CatchupResponse* response) override;
+    grpc::Status PrintDatastore(grpc::ServerContext* context, const twopc::PrintDbRequest* request, twopc::PrintDbResponse* response) override;
 
     grpc::Status PrepareTxn(grpc::ServerContext* context, const twopc::CrossShardPrepareRequest* request, twopc::CrossShardPrepareResponse* response) override;
     grpc::Status CommitTxn(grpc::ServerContext* context, const twopc::CrossShardCommitRequest* request, twopc::CrossShardCommitResponse* response) override;
@@ -57,7 +58,7 @@ public:
     std::mutex txn_mutex_;
     bool is_alive_ = true;
     std::vector<WALEntry> write_ahead_log_;
-    std::mutex lock_mutex_, intra_shard_mutex_;
+    std::mutex lock_mutex_, intra_shard_mutex_, db_mutex_;
     std::shared_mutex cross_shard_mutex_;
     // Helper methods
     void logToWAL(int account_id, int original_balance, int amount, bool is_sender, const std::string& sender, const std::string& receiver);

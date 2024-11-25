@@ -171,12 +171,14 @@ void Paxos::PropogateAccept(Ballot& b_num, int* acceptCount, std::string sender,
 
 }
 
-void Paxos::PropogateDecide(Ballot& b_num, std::string& txn) {
+void Paxos::PropogateDecide(Ballot& b_num, std::string& txn, std::string& sender, std::string& receiver) {
     std::vector<std::future<void>> futures;
     std::mutex mutex;
     twopc::IntraDecideRequest request;
     
     request.set_txn(txn);
+    request.set_sender(sender);
+    request.set_receiver(receiver);
     twopc::BallotG* ballotNum = request.mutable_ballotnum();
     ballotNum->set_sequencenumber(std::to_string(b_num.sequence_number));
     ballotNum->set_serverid(b_num.server_id);

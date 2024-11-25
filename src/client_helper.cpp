@@ -128,7 +128,7 @@ bool CSV::ShowInteractiveMenu() {
         std::cout << "2. Print current shard mapping" << std::endl;
         std::cout << "3. Print server port mapping" << std::endl;
         std::cout << "4. Print account balance" << std::endl;
-        std::cout << "5. Exit" << std::endl;
+        std::cout << "5. Print DataStore" << std::endl;
         std::cout << "Enter your choice: ";
 
         int choice;
@@ -168,6 +168,10 @@ bool CSV::ShowInteractiveMenu() {
             }
             
             case 5:
+                client_->printAllDatastores();
+                break;
+
+            case 6:
                 std::cout << "Exiting program..." << std::endl;
                 return false;
             

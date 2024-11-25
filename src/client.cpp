@@ -348,3 +348,24 @@ void Client::printBalance(int account_id) {
         current_cluster++;
     }
 }
+
+void Client::printAllDatastores() {
+    std::cout << "\nPrinting all server datastores:" << std::endl;
+    std::cout << std::string(50, '=') << std::endl;
+
+    for (const auto& [server_id, stub] : stubs_) {
+        grpc::ClientContext context;
+        twopc::PrintDbRequest request;
+        twopc::PrintDbResponse response;
+
+        auto status = stub->PrintDatastore(&context, request, &response);
+        if (status.ok()) {
+            std::cout << "Server " << server_id << ":" << std::endl;
+            std::cout << response.data();
+            std::cout << std::string(50, '-') << std::endl;
+        } else {
+            std::cerr << "Failed to get datastore from server " << server_id 
+                      << ": " << status.error_message() << std::endl;
+        }
+    }
+}

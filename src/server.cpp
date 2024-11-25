@@ -167,8 +167,10 @@ grpc::Status Server::ProcessTxnIntra(grpc::ServerContext* context,
         
 
         std::cout << "accepted count is " << accepted_server_count_ << std::endl;
+        std::string sender = request->sender();
+        std::string receiver = request->receiver();
         if (accepted_server_count_ >= quorom_size/2) {
-            paxos_.PropogateDecide(ballotNum, txn);
+            paxos_.PropogateDecide(ballotNum, txn, sender, receiver);
         } else {
             // Only release locks if we're not going to decide
             releaseLocks(accounts_to_lock);
@@ -346,7 +348,6 @@ grpc::Status Server::IntraDecide(grpc::ServerContext* context,
             std::vector<int> accounts_to_unlock = {std::stoi(parts[0]), std::stoi(parts[1])};
             releaseLocks(accounts_to_unlock);
         }
-
         db_->transactionBlocks.push_back(Transaction(parts[0], parts[1], std::stoi(parts[2])));
         lastCommitedBallotNum.sequence_number = ballotNum.sequence_number;
         
@@ -452,7 +453,6 @@ grpc::Status Server::CommitTxn(grpc::ServerContext* context, const twopc::CrossS
     std::string sender = request->sender();
     std::string receiver = request->receiver();
     int amount = request->amount();
-
     // Determine if we're handling sender or receiver
     auto client = db_->pool_->acquire();
     auto collection = (*client)[db_->db_name_][db_->getCollectionName()];
@@ -527,9 +527,7 @@ grpc::Status Server::CommitTxn(grpc::ServerContext* context, const twopc::CrossS
         if (it != write_ahead_log_.end()) {
             write_ahead_log_.erase(it, write_ahead_log_.end());
         }
-        if (is_commit) {
-            db_->transactionBlocks.push_back(Transaction(request->sender(), request->receiver(), request->amount()));
-        }
+
 
         response->set_success(true);
         response->set_message(is_commit ? "Commit successful" : "Abort and rollback successful");
@@ -544,6 +542,18 @@ grpc::Status Server::CommitTxn(grpc::ServerContext* context, const twopc::CrossS
     }
 
 
+}
+
+grpc::Status Server::PrintDatastore(grpc::ServerContext* context, 
+                                  const twopc::PrintDbRequest* request, 
+                                  twopc::PrintDbResponse* response) {
+    std::stringstream ss;
+    
+    // Get committed transactions
+    ss << "Committed Transactions:" << std::endl;
+    ss << db_->getTransactionHistory();
+    response->set_data(ss.str());
+    return grpc::Status::OK;
 }
 
 void RunServer(const std::string& server_address, std::shared_ptr<Database> db, 

@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package twopc;
 
+import "google/protobuf/empty.proto";
 // Empty message types for now
 message Empty {}
 
@@ -14,6 +15,7 @@ service TwoPCService {
     rpc IntraDecide (IntraDecideRequest) returns (IntraDecideResponse);
     rpc Connect(ConnectRequest) returns (ConnectResponse);
     rpc Catchup (CatchupRequest) returns (CatchupResponse);
+    rpc PrintDatastore(PrintDbRequest) returns (PrintDbResponse);
 
     //cross shard
     rpc PrepareTxn(CrossShardPrepareRequest) returns (CrossShardPrepareResponse);
@@ -95,6 +97,8 @@ message IntraAcceptResponse {
 message IntraDecideRequest{
     string txn = 1;
     BallotG ballotNum = 2;
+    string sender = 3;
+    string receiver = 4;
 }
 
 message IntraDecideResponse {
@@ -122,4 +126,12 @@ message CrossShardCommitRequest {
 message CrossShardCommitResponse {
     bool success = 1;
     string message = 2;
+}
+
+message PrintDbRequest {
+
+}
+
+message PrintDbResponse {
+    string data = 1;
 }

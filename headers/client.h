@@ -34,6 +34,7 @@ public:
                                 const std::set<std::string>& contact_servers);
     void ConnectToServer(const std::string& server_id, bool is_alive);
     void printBalance(int account_id);
+    void printAllDatastores();
 
 private:
     std::string address_;
