@@ -24,7 +24,7 @@ void Server::initLockManager() {
 }
 
 bool Server::acquireLocks(const std::vector<int>& account_ids) {
-    std::lock_guard<std::mutex> guard(lock_mutex_);
+    a
     
     // First check if any account is locked by another transaction
     for (int account_id : account_ids) {

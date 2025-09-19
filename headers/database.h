@@ -86,20 +86,20 @@ public:
         return ss.str();
     }
     void removeTransaction(const std::string& sender, const std::string& receiver, int amount) {
-    std::unique_lock<std::shared_mutex> lock(txn_mutex);
-    
-    auto it = std::find_if(transactionBlocks.begin(), 
-                          transactionBlocks.end(),
-                          [&](const Transaction& txn) {
-                              return txn.sender == sender &&
-                                     txn.receiver == receiver &&
-                                     txn.amount == amount;
-                          });
-    
-    if (it != transactionBlocks.end()) {
-        transactionBlocks.erase(it);
+        std::unique_lock<std::shared_mutex> lock(txn_mutex);
+        
+        auto it = std::find_if(transactionBlocks.begin(), 
+                            transactionBlocks.end(),
+                            [&](const Transaction& txn) {
+                                return txn.sender == sender &&
+                                        txn.receiver == receiver &&
+                                        txn.amount == amount;
+                            });
+        
+        if (it != transactionBlocks.end()) {
+            transactionBlocks.erase(it);
+        }
     }
-}
     
     std::string generateCollectionName();
 };
